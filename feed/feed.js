@@ -32,6 +32,9 @@ posts.forEach(post => {
             <div class="feed_side">
                 <img src="${post.image}" class="pfp_img" alt="preview">
             </div>
+            <button class="heart_button" data-id="${post.id}">&#9825;</button>
+
+            <a href="viewfeed.html?id=${post.id}">Comment</a>
 
         </div>
     `;

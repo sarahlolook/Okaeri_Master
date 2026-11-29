@@ -56,18 +56,6 @@
                                 <input type="radio" name="cup" value="cup1">Cup1
                             </label> <br>
                         </div> <hr>
-                        Interest
-                        <div class="interest-selection">
-                            <label class="interest-option">
-                                <input type="radio" name="interest" value="one">Interest
-                            </label>
-                            <label class="interest-option">
-                                <input type="radio" name="interest" value="one">Interest2
-                            </label>
-                            <label class="interest-option">
-                                <input type="radio" name="interest" value="one">Interest3
-                            </label>
-                        </div> <br>
             
                         <br>
                         <button type="submit">Confirm</button>
@@ -79,11 +67,28 @@
             <div class="main">
                 <div class="card_white">
                     <h1 class="header_text_cen">Interest</h1>
-                    <div class="feed_container">
-                        <div class="card_white">
-                            <button type="button"><a href="">Edit</a></button>
-                        </div>
+                    <div id="selected-interests" class="interest-selection">
                     </div>
+                    <hr>
+                
+                    <!-- Available interests -->
+                    <h3>Available Interests</h3>
+                    <div id="available-interests" class="interest-selection">
+                    </div>
+                    <hr>
+                
+                    <!-- Custom interest -->
+                    <h3>Add Your Own Interest</h3>
+                    <div class="wrapper"> 
+                        <input type="text" id="custom-interest"placeholder="Type your interest...">
+                        <button type="button" id="add-interest">Add</button>
+                    </div>
+                
+                    <br>
+        
+                    <br>
+                    <button type="submit">Confirm</button>
+                    <button type="reset">Reset</button>
                 </div>
             </div>
         </div>

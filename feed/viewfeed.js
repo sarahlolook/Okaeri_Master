@@ -20,6 +20,10 @@ if (post) {
     document.getElementById("post-topic").textContent = post.topic;
     document.getElementById("post-content").textContent = post.content;
     document.getElementById("post-image").src = post.image;
+
+    // Connect the heart to this post
+    document.querySelector(".heart_button").dataset.id = post.id;
+
 } else {
     document.querySelector(".card").textContent = "Post not found.";
 }
