@@ -9,18 +9,20 @@
     </head>
     <body>
         <div class="navbar">
-            <a class="header_text no_link_style" href="../index.html">Okaeri Master</a>
+            <a class="header_text no_link_style" href="../feed/feed.html">Okaeri Master</a>
             <a href="../profile/myprofile.html">Profile</a>
             <a href="../feed/feed.html">Feed</a>
             <a href="../livechat/livechat.html">Chat</a>
-            <a class="right" href="#Contact">LOG-OUT</a>
-            <a class="right" href="#Works">Switch</a>
+            <a class="right" href="../index.html" onclick="return confirm('Confirm log out?');">
+                LOG-OUT
+            </a>
+            <button class="right roleSwitch">Maid</button>
         </div>
         
         <!-- Phone navbar -->
         <div class="phone_navbar_top">
-            <a class="header_text no_link_style" href="../index.html">Okaeri Master</a>
-            <a class="right" href="#Works">Switch</a>
+            <a class="header_text no_link_style" href="../feed/feed.html">Okaeri Master</a>
+            <button class="right roleSwitch">Maid</button>
         </div>
         <div class="phone_navbar_btm">
             <a href="../profile/myprofile.html">Profile</a>
@@ -80,5 +82,6 @@
         <script src="../js/likes.js"></script>
         <script type="text/javascript" src="myprofile.js"></script>   
         <script type="text/javascript" src="../js/seemore.js"></script>   
+        <script type="text/javascript" src="../js/roleswitch.js"></script>  
     </body>
 </html>

@@ -289,6 +289,11 @@ button.no_link_style:hover, button.no_link_style:active {
     background-color: transparent;
     border: 3px solid transparent !important;
 }
+.navbar button.right {
+    margin-right: 8px;
+    font-size: larger;
+    float: right;
+}
 
 /* navigation bar */
 .navbar, .phone_navbar_top, .phone_navbar_btm {
@@ -327,6 +332,11 @@ button.no_link_style:hover, button.no_link_style:active {
 }
 .navbar a.right {
     float: right;
+}
+.phone_navbar_top button.right {
+    margin-left: auto;
+    margin-right: 8px;
+    font-size: inherit;
 }
 .phone_navbar_top, .phone_navbar_btm {
     display: none;
