@@ -176,6 +176,12 @@ textarea{
 #edit-content {
     height: 200px;
 }
+#create-topic {
+    font-size: larger;
+}
+#create-content {
+    height: 200px;
+}
 /* label */
 label {
     display: inline-block;
@@ -345,11 +351,16 @@ button.no_link_style:hover, button.no_link_style:active {
 
 /* feed */
 .feed_container {
+    position: relative;
     width: 100%;
-    height: 800px;
+    height: 850px;
+    min-height: 200px;
     overflow-y: scroll;
+
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255, 151, 168) pink;
 }
-  
+
 .feed_container img {
     width: 100%;
     height: auto;
@@ -376,7 +387,14 @@ button.no_link_style:hover, button.no_link_style:active {
     background: palevioletred;
     border: 3px solid pink !important;
 }
+
 /* on phone */
+@media screen and (max-width: 100rem) {
+    .feed_container {
+        height: 700px;
+        padding-bottom: 80px;
+    }
+}
 @media screen and (max-width: 62rem) {
     .page_content {
         padding-top: 80px;
@@ -388,6 +406,10 @@ button.no_link_style:hover, button.no_link_style:active {
     }
     .live_side, .navbar {
         display: none;
+    }
+    .feed_container {
+        height: auto;
+        padding-bottom: 80px;
     }
     .feed_main {
         width: 60%;

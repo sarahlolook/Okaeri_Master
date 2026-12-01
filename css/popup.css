@@ -26,6 +26,7 @@
 }
 .popup_card {
     border-radius: 40px;
+    position: relative;
     margin: 0 auto;
     padding: 20px;
     width: 50%;
@@ -35,18 +36,28 @@
     background-color: pink;
     border: 5px solid palevioletred;
 }
+.popup_post_style {
+    background-color: pink;
+    border: 5px solid palevioletred;
+}
 #popup_pfp,
 #popup_game,
 #popup_serve,
+#popup_create_post,
 #popup_stickers,#popup_piano {
     display: none;
 }
 
 .popup_close {
+    position: absolute;
+    right: 20px;
+    z-index: 99;
     border-radius: 50%;
-    float: right;
-    font-size: 2rem;
+    display: flex;
+    justify-content: center;
+    font-size: clamp(2.5rem, 3vw, 5rem);
     font-weight: bold;
+    line-height: 1;
 }
 .popup_close:hover,.popup_close:focus {
   color: red;
@@ -121,6 +132,9 @@ img.gametab_img {
     .mobile_popup {
         display: block;
         margin: 0 3px;
+    }
+    .popup_post_style {
+        width: 90%;
     }
 
     .viewpfp_card {

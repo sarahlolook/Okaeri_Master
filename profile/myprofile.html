@@ -6,6 +6,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="../stylesheet.css">
         <link rel="stylesheet" href="../css/seemore.css">
+        <link rel="stylesheet" href="../css/popup.css">
+        <link rel="stylesheet" href="../css/stickers.css">
     </head>
     <body>
         <div class="navbar">
@@ -33,6 +35,34 @@
         <div class="page_content">
             <div class="side">
                 <div class="card">
+                    <!-- popup card -->
+                    <div class="popup_bg" id="popup">
+                        <div class="popup_card">
+                            <button class="popup_close">&times;</button>
+                            <div id="popup_content"></div>
+                        </div>
+                    </div>
+
+                    <div class="popup_card popup_post_style" id="popup_create_post">
+                        <h1 class="header_text_cen">Create Post</h1>
+                        <div class="feed_container">
+                            <div class="card_white">
+                                <span id="post-username"></span><br>
+                                Topic
+                                <textarea id="create-topic"></textarea><br>
+                                Description
+                                <textarea id="create-content"></textarea><br>
+                                Image
+                                <button id="create-image" alt="Post image" class="img_max">Add Image</button>
+                                <br><br>
+                        
+                                <button type="button" id="save-btn">Save</button>
+                                <button type="button" id="reset-btn">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- my profile & my feed content -->
                     <h1 class="header_text_cen">Profile</h1>
                     <img src="../images/maid.png" class="img_max"
                         alt="preview">
@@ -70,7 +100,7 @@
                 <div class="card">
                     <br>
                     <h1 class="header_text_cen">My FEED</h1>
-                    <button>Create New Post</button>
+                    <button class="open_popup" data-popup="popup_create_post">Create New Post</button>
             
                     <div class="feed_container" id="feed-container">
                         
@@ -80,6 +110,8 @@
             </div>
         </div>
         <script src="../js/likes.js"></script>
+        <script type="text/javascript" src="../js/stickers.js"></script>  
+        <script type="text/javascript" src="../js/popup.js"></script>  
         <script type="text/javascript" src="myprofile.js"></script>   
         <script type="text/javascript" src="../js/roleswitch.js"></script>  
     </body>
