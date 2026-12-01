@@ -1,0 +1,13 @@
+{
+  "name": "okaeri-master",
+  "version": "1.0.0",
+  "description": "Okaeri Master! - Maid/Butler roleplay social platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

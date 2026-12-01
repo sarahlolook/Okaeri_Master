@@ -4,7 +4,7 @@ const roleSwitches = document.querySelectorAll(".roleSwitch");
 
 function updateRoleButton() {
     roleSwitches.forEach(button => {
-        button.textContent = currentRole === "Master" ? "Maid" : "Master";
+          button.textContent = currentRole;
     });
 }
 
