@@ -7,6 +7,7 @@
         <link rel="stylesheet" href="../stylesheet.css">
         <link rel="stylesheet" href="../css/popup.css">
         <link rel="stylesheet" href="../css/stickers.css">
+        <link rel="stylesheet" href="../livechat/piano.css">
         <script type="text/javascript" src="script.js"></script>
     </head>
     <body>
@@ -65,13 +66,41 @@
                         alt="preview">serve</button>
                 </div>
                 <div class="popup_card popup_style" id="popup_game">
-                    <button class="no_link_style gametab_btn">
-                        <img src="../images/manager1.png" class="gametab_img" 
-                        alt="preview">serve</button>               
-                    <button class="no_link_style gametab_btn">
-                        <img src="../images/manager1.png" class="gametab_img" 
-                        alt="preview">game</button>
+                    <h2 class="header_text_cen">Choose a Game</h2>
+                
+                    <button class="no_link_style gametab_btn open_popup"
+                            data-popup="popup_piano">
+                        <img src="../images/manager1.png" class="gametab_img"
+                            alt="preview">
+                        Piano Tiles
+                    </button>
                 </div>
+                <div class="popup_card popup_style" id="popup_piano">
+                    <h2 class="header_text_cen">Piano Tiles</h2>
+                    <div>
+                        <span>Score: </span>
+                        <hr>
+                    </div>
+                    <div id="piano_game">
+                        <button class="black_key"></button>
+                        <button class="black_key"></button>
+                        <button class="black_key"></button>
+                        <button class="black_key"></button>
+                        <button class="black_key"></button>
+                        
+                        <button class="white_key">T</button>
+                        <button class="white_key"></button>
+                        <button class="white_key"></button>
+                        <button class="white_key"></button>
+                        <button class="white_key"></button>
+                        <button class="white_key"></button>
+                        <button class="white_key"></button>
+                    </div>
+                    <p class="piano_hint">
+                        Click the keys or press A, S, D, F
+                    </p>
+                </div>
+                
                 <div class="popup_card popup_stickers_style" id="popup_stickers">
                     <div id="sticker_list"></div>
                 </div>
@@ -84,12 +113,18 @@
                 <h1 class="header_text_cen">LIVE CHAT</h1>
                 <div class="live_side">
                     <div class="gametab_card">
-                        <button class="no_link_style gametab_btn">
+                        <button class="no_link_style gametab_btn open_popup"
+                                data-popup="popup_serve">
                             <img src="../images/manager1.png" class="gametab_img"
-                            alt="preview">serve</button>
-                        <button class="no_link_style gametab_btn">
+                                alt="preview">
+                            serve
+                        </button>
+                        <button class="no_link_style gametab_btn open_popup"
+                                data-popup="popup_game">
                             <img src="../images/manager1.png" class="gametab_img"
-                            alt="preview">game</button>
+                                alt="preview">
+                            game
+                        </button>
                     </div>
                 </div>
                 <div class="live_main">

@@ -2,26 +2,42 @@
 const open_popup = document.querySelectorAll(".open_popup");
 const popup = document.querySelector(".popup_bg");
 const popup_content = document.getElementById("popup_content");
-const popup_close = document.querySelector(".popup_close");
+const popupCard = popup.querySelector(".popup_card");
 
-//selected content popup
+// Show selected popup
+function showPopup(content_id) {
+    const content = document.getElementById(content_id);
+
+    if (!content) return;
+
+    popup_content.innerHTML = content.innerHTML;
+    popupCard.className = content.className;
+
+    popup.style.display = "block";
+}
+
+// Open popup from buttons outside the popup
 open_popup.forEach(function(button) {
     button.addEventListener("click", function() {
-
-        const content_id = this.dataset.popup;
-        const content = document.getElementById(content_id);
-
-        popup_content.innerHTML = content.innerHTML;
-
-        const popupCard = popup.querySelector(".popup_card");
-        popupCard.className = content.className;
-        popup.style.display = "block";
+        showPopup(this.dataset.popup);
     });
 });
 
-//close popup
-popup_close.addEventListener("click", function() {
-    popup.style.display = "none";
+// Handle buttons inside popup content
+popup.addEventListener("click", function(event) {
+
+    // Close popup
+    if (event.target.closest(".popup_close")) {
+        popup.style.display = "none";
+        return;
+    }
+
+    // Switch to another popup
+    const button = event.target.closest(".open_popup");
+
+    if (button && popup_content.contains(button)) {
+        showPopup(button.dataset.popup);
+    }
 });
 
 

@@ -38,7 +38,7 @@
 #popup_pfp,
 #popup_game,
 #popup_serve,
-#popup_stickers{
+#popup_stickers,#popup_piano {
     display: none;
 }
 
