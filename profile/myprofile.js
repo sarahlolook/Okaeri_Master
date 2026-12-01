@@ -1,3 +1,4 @@
+// My Feed
 const posts = [
     {
         id: 1,
@@ -44,3 +45,17 @@ posts.forEach(post => {
         </div>
     `;
 });
+
+// My Profile
+// Display selected interests
+const profileInterests = document.getElementById("profile-interests");
+
+// Get interests saved from editprofile.js
+const savedInterests = JSON.parse(localStorage.getItem("selectedInterests")) || [];
+
+savedInterests.forEach(interest => {
+    profileInterests.innerHTML += `
+        <span class="interest-option">${interest}</span>
+    `;
+});
+

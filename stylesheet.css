@@ -205,10 +205,14 @@ label input {
     color: white;
 }
 .interest-selection {
+    padding-top: 10px;
     font-size: smaller;
 }
 .interest-option {
     background-color: palevioletred;
+    padding: 3px 10px;
+    border: 3px solid transparent;
+    border-radius: 40px;
 }
 .interest-option:has(input:checked) {
     background-color: violet;

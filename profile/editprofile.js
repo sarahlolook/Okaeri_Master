@@ -26,8 +26,9 @@ const available = [
     "Art", "Photography"
 ];
 
-// Interests already selected by the user
-let selected = ["Baking", "Gaming", "Music"];
+// Load previously saved interests
+let selected = JSON.parse(localStorage.getItem("selectedInterests")) 
+    || ["Baking", "Gaming", "Music"];
 
 const selectedBox = document.getElementById("selected-interests");
 const availableBox = document.getElementById("available-interests");
@@ -73,8 +74,8 @@ availableBox.addEventListener("change", function(event) {
     } else {
         selected = selected.filter(item => item !== interest);
     }
-
     showSelected();
+    showAvailable();
 });
 
 // Remove selected interests by clicking them
@@ -107,3 +108,16 @@ document.getElementById("add-interest").addEventListener("click", function() {
 // Initial display
 showSelected();
 showAvailable();
+
+// Confirm interests
+document.getElementById("confirm-interests").addEventListener("click", function() {
+    saveInterests();
+
+    alert("Interests updated!");
+    window.location.href = "myprofile.html";
+});
+
+// Save selected interests
+function saveInterests() {
+    localStorage.setItem("selectedInterests", JSON.stringify(selected));
+}
