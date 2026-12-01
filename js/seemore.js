@@ -10,23 +10,17 @@ if (text.scrollHeight > text.clientHeight) {
     expandLink.style.display = "none";
 }
 
-//stuck!!!
 // collapse ...https://www.w3schools.com/howto/howto_js_collapsible.asp
-var coll = document.getElementsByClassName("expand_text");
-var i;
 
-for (i = 0; i < coll.length; i++) {
-    coll[i].addEventListener("click", function() {
-
-        var content = this.nextElementSibling;
-
-        content.classList.toggle("expanded");
-
-        if (content.classList.contains("expanded")) {
-            this.textContent = "<<See Less";
-        } else {
-            this.textContent = ">>See More";
-        }
-
-    });
-}
+// <!-- just something i do for fun, and idea of collapse
+// <button type="button" class="open_tab">+</button>
+// <div class="content">
+//     <div class="gametab_card">
+//         <button class="no_link_style gametab_btn">
+//             <img src="../images/manager1.png" class="gametab_img"
+//                 alt="preview">serve</button>
+//         <button class="no_link_style gametab_btn">
+//             <img src="../images/manager1.png" class="gametab_img"
+//                 alt="preview">game</button>
+//     </div>
+// </div>   -->

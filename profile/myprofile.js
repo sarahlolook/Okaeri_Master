@@ -31,8 +31,8 @@ posts.forEach(post => {
             <h2>${post.topic}</h2>
 
             <div class="feed_main">
-                <button type="button" class="expand_text no_link_style">>>See More</button>
                 <span class="text-clip">${post.content}</span>
+                <a href="../feed/viewfeed.html?id=${post.id}" class="expand_text no_link_style">>>See More</a>
             </div>
 
             <div class="feed_side">
