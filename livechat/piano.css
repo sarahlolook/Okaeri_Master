@@ -13,7 +13,7 @@
     border:5px solid lavender;
     position: relative;
 }
-.white_key:active {
+.white_key:active, .white_key.pressed {
     background-color: lavender;
     border:5px solid rosybrown;
 }
@@ -28,34 +28,51 @@
     border:5px solid slateblue;
     position: absolute;
 }
-.black_key:active {
+.black_key:active, .black_key.pressed {
     background-color: cornflowerblue;
     border:5px solid slateblue;
 }
-.black_key:nth-child(1) {
-    left: 12.6%;
-}
 .black_key:nth-child(2) {
-    left: 25.8%;
-}
-.black_key:nth-child(3) {
-    left: 51.4%;
+    left: 11%;
 }
 .black_key:nth-child(4) {
-    left: 64.2%;
+    left: 22.5%;
 }
-.black_key:nth-child(5) {
-    left: 77%;
+.black_key:nth-child(7) {
+    left: 45%;
+}
+.black_key:nth-child(9) {
+    left: 56.3%;
+}
+.black_key:nth-child(11) {
+    left: 67.6%;
 }
 @media screen and (max-width: 62rem) {
     #piano_game {
         padding: 0;
     }
     .white_key {
-        min-height: 250px;
+        min-height: 230px;
+        border-radius: 0 0 10px 10px;
     }
     .black_key {
         min-width: 0;
-        min-height: 160px;
+        min-height: 150px;
+        border-radius: 0 0 10px 10px;
+    }
+    .black_key:nth-child(2) {
+        left: 7.5%;
+    }
+    .black_key:nth-child(4) {
+        left: 20%;
+    }
+    .black_key:nth-child(7) {
+        left: 45%;
+    }
+    .black_key:nth-child(9) {
+        left: 57.5%;
+    }
+    .black_key:nth-child(11) {
+        left: 70%;
     }
 }
