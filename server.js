@@ -1,6 +1,6 @@
 // Okaeri Master! - Live Chat server (Express + Socket.IO)
 // วิธีรัน: npm install  แล้ว  node server.js
-// เปิด http://localhost:3000/livechat/livechat.html
+// เปิด http://localhost:3000 (หน้าแรก index.html: สมัคร / ล็อกอิน)
 
 const express = require("express");
 const http = require("http");
@@ -567,5 +567,5 @@ db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT NULL")
     .catch(err => console.error("เพิ่มคอลัมน์ interests ไม่สำเร็จ:", err.message));
 
 server.listen(PORT, () => {
-    console.log(`Okaeri Master! running at http://localhost:${PORT}/livechat/livechat.html`);
+    console.log(`Okaeri Master! running at http://localhost:${PORT}/`);
 });
