@@ -15,7 +15,23 @@ const keyboardNotes = {
     y: 9,  // A5
     "7": 10, // A5#
     u: 11, // B5
-    i: 12  // C6
+    i: 12, // C6
+
+    // Thai keyboard
+    // Thai
+    "ๆ": 0, "๐": 0,
+    "๑": 1, "/": 1,
+    "ไ": 2, '"': 2,
+    "-": 3, "๒": 3,
+    "ฎ": 4, "ำ": 4,
+    "พ": 5, "ฑ": 5,
+    "๔": 6, "ถ": 6,
+    "ะ": 7, "ธ": 7,
+    "ู": 8, "ุ": 8,
+    "ั": 9, "ํ": 9,
+    "฿": 10, "ึ": 10,
+    "ี": 11, "๊": 11,
+    "ณ": 12, "ร": 12
 };
 
 window.onload = () => {
@@ -44,6 +60,9 @@ document.addEventListener("click", (event) => {
     new Audio(`${base}${notes[index]}`).play();
 });
 document.addEventListener("keydown", (event) => {
+    if (!pianoIsOpen() || event.repeat) return;
+    if (event.target.closest("input, textarea")) return;
+
     const index = keyboardNotes[event.key.toLowerCase()];
 
     if (index === undefined) return;
@@ -52,6 +71,8 @@ document.addEventListener("keydown", (event) => {
     new Audio(`${base}${notes[index]}`).play();
 });
 document.addEventListener("keyup", (event) => {
+    if (!pianoIsOpen()) return;
+
     const index = keyboardNotes[event.key.toLowerCase()];
 
     if (index === undefined) return;

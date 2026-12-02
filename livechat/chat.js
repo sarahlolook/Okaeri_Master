@@ -57,7 +57,7 @@ function getMyProfile() {
 
 function showMyInfo() {
     const me = getMyProfile();
-    const roleLabel = me.role === "Maid" ? "Maid/Butler" : "Master/Mistress";
+    const roleLabel = me.role === "Maid" ? "Maid" : "Master";
     document.getElementById("chat_me").textContent = `คุณจะเข้าแชทในชื่อ ${me.name} (${roleLabel})`;
 }
 showMyInfo();
@@ -124,7 +124,7 @@ function addMessage(fromMe, name, content, time) {
 }
 
 function roleLabelOf(role) {
-    return role === "Maid" ? "Maid/Butler" : "Master/Mistress";
+    return role === "Maid" ? "Maid" : "Master";
 }
 function avatarOf(role) {
     return role === "Maid" ? "../images/maid.png" : "../images/master.png";

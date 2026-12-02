@@ -395,7 +395,7 @@ button.no_link_style:hover, button.no_link_style:active {
 /* on phone */
 @media screen and (max-width: 100rem) {
     .feed_container {
-        height: 700px;
+        height: 620px;
         padding-bottom: 80px;
     }
 }
