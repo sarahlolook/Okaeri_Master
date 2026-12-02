@@ -8,6 +8,7 @@
         <link rel="stylesheet" href="../css/popup.css">
         <link rel="stylesheet" href="../css/stickers.css">
         <link rel="stylesheet" href="../livechat/piano.css">
+        <link rel="stylesheet" href="../livechat/serve_tea.css">
         <link rel="stylesheet" href="../livechat/chat.css">
     </head>
     <body>
@@ -61,10 +62,12 @@
                     </label>  
                 </div>
                 <div class="popup_card popup_style" id="popup_serve">
-                    <button class="no_link_style gametab_btn">
-                        <img src="../images/manager1.png" class="gametab_img"
-                        alt="preview">serve</button>
+                    <h2 class="header_text_cen">Choose a Gift</h2>
+                    <div class="gift_container">
+                        <div id="gift_list"></div>
+                    </div>
                 </div>
+
                 <div class="popup_card popup_style" id="popup_game">
                     <h2 class="header_text_cen">Choose a Game</h2>
                 
@@ -72,11 +75,11 @@
                             data-popup="popup_piano">
                         <img src="../images/manager1.png" class="gametab_img"
                             alt="preview">
-                        Piano Tiles
+                        piano
                     </button>
                 </div>
                 <div class="popup_card popup_style" id="popup_piano">
-                    <h2 class="header_text_cen">Piano Tiles</h2>
+                    <h2 class="header_text_cen">Piano</h2>
                     <div>
                         <span>Score: </span>
                         <hr>
@@ -125,7 +128,7 @@
                     </div>
                     <div class="wrapper"> 
                         <button class="open_popup mobile_popup" data-popup="popup_game">G</button>
-                        <button class="open_popup" data-popup="popup_serve">S</button>
+                        <button class="open_popup mobile_popup" data-popup="popup_serve">S</button>
 
                         <input name="userMsg" type="text" id="userMsg" placeholder="Type here.."/>
                         <button class="open_popup" data-popup="popup_stickers">✮</button>
@@ -138,6 +141,7 @@
         <script type="text/javascript" src="../js/popup.js"></script>  
         <script type="text/javascript" src="../js/roleswitch.js"></script> 
         <script type="text/javascript" src="../livechat/piano.js"></script>   
+        <script type="text/javascript" src="../livechat/serve_tea.js"></script>
         <script src="/socket.io/socket.io.js"></script>
         <script type="text/javascript" src="../livechat/chat.js"></script>
     </body>
