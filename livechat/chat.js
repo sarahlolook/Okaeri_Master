@@ -40,18 +40,12 @@ const statusText = document.getElementById("chat_status");
 const leaveBtn = document.getElementById("chat_leave");
 const nextBtn = document.getElementById("chat_next");
 const messagesBox = document.getElementById("chat_messages");
-// ชื่อ: ตอนนี้ยังไม่มีล็อกอิน ใช้ localStorage "username" ถ้ามี (ไว้ให้หน้าแก้โปรไฟล์บันทึก)
-//       ถ้ายังไม่มี ตั้งชื่อ Guest-xxxx ให้ชั่วคราว
+// ชื่อ: มาจากบัญชีที่ login อยู่ (display_name ที่ตั้งใน Edit Profile) ดึงมาครั้งเดียวตอนเปิดหน้าแล้ว cache ไว้
 // โรล: ใช้ค่าจากปุ่ม Switch-Role ด้านบน (localStorage "userRole")
-// พอทำล็อกอินเสร็จ ให้แก้ฟังก์ชันนี้ไปดึงจาก session แทน
+let myLoginName = "Guest"; // ค่าตั้งต้น ระหว่างรอ fetch /api/me
 function getMyProfile() {
-    let name = localStorage.getItem("username");
-    if (!name) {
-        name = sessionStorage.getItem("guestName") || "Guest-" + Math.floor(1000 + Math.random() * 9000);
-        sessionStorage.setItem("guestName", name);
-    }
     const role = localStorage.getItem("userRole") === "Maid" ? "Maid" : "Master";
-    return { name, role };
+    return { name: myLoginName, role };
 }
 
 function showMyInfo() {
@@ -59,6 +53,16 @@ function showMyInfo() {
     const roleLabel = me.role === "Maid" ? "Maid" : "Master";
     document.getElementById("chat_me").textContent = `คุณจะเข้าแชทในชื่อ ${me.name} (${roleLabel})`;
 }
+
+// ดึงชื่อจาก session (auth.js ต้องโหลดมาก่อนหน้านี้ใน livechat.html)
+(async () => {
+    const me = await window.okaeriGetMe();
+    if (me) {
+        myLoginName = me.display_name || me.username;
+        showMyInfo();
+    }
+})();
+
 showMyInfo();
 
 // ---------- แสดงผล ----------

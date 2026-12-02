@@ -1,42 +1,47 @@
-const posts = [
-    {
-        id: 1,
-        username: "Internet user Username",
-        topic: "How to bake a perfect Sponge Cake!",
-        content: "Once you've gently poured the mixture between two tins, spin the cake pans to ensure the air bubbles are evenly distributed. Then, to check when the cakes are ready, lightly touch them and see if they spring back (don't insert a skewer as that may cause deflation).",
-        image: "../images/manager1.png"
-    }
-];
-
-// Get the feed container
+// Feed สาธารณะ: โพสต์จากทุกคน เรียงใหม่สุดก่อน (ข้อ 4-5)
 const feedContainer = document.getElementById("feed-container");
 
-// Display all posts
-posts.forEach(post => {
+function formatPostTime(iso) {
+    return new Date(iso).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
+}
 
-    feedContainer.innerHTML += `
-        <div class="card_white" data-post-id="${post.id}">
+async function loadFeed() {
+    try {
+        const res = await fetch("/api/posts"); // server เรียง created_at DESC มาให้แล้ว
+        if (!res.ok) return;
+        const posts = await res.json();
 
-            <span>${post.username}</span><br>
+        feedContainer.innerHTML = "";
+        posts.forEach(post => {
+            feedContainer.innerHTML += `
+                <div class="card_white" data-post-id="${post.id}">
 
-            <h2>${post.topic}</h2>
+                    <span>${post.username}</span>
+                    <small>${formatPostTime(post.created_at)}</small><br>
 
-            <div class="feed_main">
-                <span class="text-clip">${post.content}</span>
+                    <h2>${post.topic}</h2>
 
-                <a href="viewfeed.html?id=${post.id}" class="no_link_style">
-                    >>See Full Post
-                </a>
-            </div>
+                    <div class="feed_main">
+                        <span class="text-clip">${post.content}</span>
 
-            <div class="feed_side">
-                <img src="${post.image}" class="pfp_img" alt="preview">
-            </div>
-            <button class="heart_button" data-id="${post.id}">&#9825;</button>
+                        <a href="viewfeed.html?id=${post.id}" class="no_link_style">
+                            >>See Full Post
+                        </a>
+                    </div>
 
-            <a href="viewfeed.html?id=${post.id}">Comment</a>
+                    ${post.image ? `<div class="feed_side"><img src="${post.image}" class="pfp_img" alt="preview"></div>` : ""}
+                    <button class="heart_button" data-id="${post.id}">&#9825;</button>
 
-        </div>
-    `;
+                    <a href="viewfeed.html?id=${post.id}">Comment</a>
 
-});
+                </div>
+            `;
+        });
+
+        if (window.initHeartsFromPosts) initHeartsFromPosts(posts);
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+loadFeed();

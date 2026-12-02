@@ -33,12 +33,12 @@
         <div class="page_content">
             <div class="viewside">
                 <div class="pfp_card">
-                    <img src="../images/maid.png" class="pfp_img"
+                    <img src="../images/maid.png" class="pfp_img js-role-img"
                         alt="preview">
                     <div class="pfp_info">
-                        Username
+                        <span class="js-username">Username</span>
                         <label class="role-option">
-							<input type="radio" name="role" value="maid">Maid
+							<input type="radio" name="role" value="maid" checked disabled><span class="js-role">Maid</span>
 						</label><br>
                         <a href="../profile/myprofile.html">My Profile</a>
                     </div>
@@ -61,6 +61,7 @@
                             <span class="username" id="post-username"></span>
             
                             <h2 class="topic" id="post-topic"></h2>
+                            <small id="post-time"></small>
             
                             <div class="content">
                                 <span id="post-content"></span>
@@ -70,22 +71,11 @@
                             <button class="heart_button">&#9825;</button>
                         </div>
                         Comment
-                        <div class="wrapper"> 
+                        <div class="wrapper">
                             <input name="userMsg" type="text" id="userMsg" placeholder="Type here.."/>
-                            <button id="submitmsg" disabled>Send</button>
+                            <button id="submitmsg">Send</button>
                         </div>
                         <div id="comment-list">
-
-                            <div class="comment">
-                                <strong>Username 2</strong>
-                                <p>This cake looks delicious!</p>
-                            </div>
-                
-                            <div class="comment">
-                                <strong>Username 3</strong>
-                                <p>I want to try this recipe!</p>
-                            </div>
-                
                         </div>
                     </div>
                 </div>
@@ -94,5 +84,6 @@
         <script src="../js/likes.js"></script>
         <script type="text/javascript" src="viewfeed.js"></script>  
         <script type="text/javascript" src="../js/roleswitch.js"></script>  
+        <script type="text/javascript" src="../js/auth.js"></script>
     </body>
 </html>

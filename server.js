@@ -6,6 +6,11 @@ const express = require("express");
 const http = require("http");
 const path = require("path");
 const { Server } = require("socket.io");
+const mysql = require("mysql2/promise");
+const bcrypt = require("bcrypt");
+const session = require("express-session");
+const multer = require("multer");
+const fs = require("fs");
 
 const app = express();
 const server = http.createServer(app);
@@ -13,8 +18,417 @@ const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
 
-// เสิร์ฟไฟล์หน้าเว็บทั้งหมดจากโฟลเดอร์โปรเจค
+// ----- MySQL (XAMPP) -----
+const db = mysql.createPool({
+    host: "localhost",
+    user: "root",
+    password: "",
+    database: "okaeri_master"
+});
+
+// ----- โฟลเดอร์เก็บรูปโพสต์ -----
+const uploadDir = path.join(__dirname, "uploads");
+fs.mkdirSync(uploadDir, { recursive: true });
+
+const upload = multer({
+    storage: multer.diskStorage({
+        destination: (req, file, cb) => cb(null, uploadDir),
+        filename: (req, file, cb) => {
+            const ext = path.extname(file.originalname) || "";
+            cb(null, "post_" + Date.now() + "_" + Math.round(Math.random() * 1e9) + ext);
+        }
+    }),
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+    fileFilter: (req, file, cb) => {
+        cb(null, file.mimetype.startsWith("image/"));
+    }
+});
+
+// ----- middleware -----
+app.use(express.json());
 app.use(express.static(path.join(__dirname)));
+app.use("/uploads", express.static(uploadDir));
+app.use(session({
+    secret: "okaeri-secret-key",
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 1000 * 60 * 60 * 24 } // 1 วัน
+}));
+
+// ----- API: สมัครสมาชิก -----
+app.post("/api/register", async (req, res) => {
+    try {
+        const { username, password, bday, role, email } = req.body;
+        if (!username || !password || !bday || !role) {
+            return res.status(400).json({ error: "กรอกข้อมูลให้ครบ" });
+        }
+        const [exist] = await db.query("SELECT id FROM users WHERE username = ?", [username]);
+        if (exist.length > 0) {
+            return res.status(409).json({ error: "มีชื่อผู้ใช้นี้แล้ว" });
+        }
+        const hash = await bcrypt.hash(password, 10);
+        // ตอนสมัคร: display_name (ชื่อที่โชว์) = username ไปก่อน แก้ทีหลังได้ที่ Edit Profile
+        await db.query(
+            "INSERT INTO users (username, display_name, password, bday, role, email) VALUES (?, ?, ?, ?, ?, ?)",
+            [username, username, hash, bday, role, email || null]
+        );
+        res.json({ ok: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: ล็อกอิน -----
+app.post("/api/login", async (req, res) => {
+    try {
+        const { username, password } = req.body;
+        const [rows] = await db.query("SELECT * FROM users WHERE username = ?", [username]);
+        if (rows.length === 0) {
+            return res.status(401).json({ error: "ไม่พบผู้ใช้นี้" });
+        }
+        const user = rows[0];
+        const match = await bcrypt.compare(password, user.password);
+        if (!match) {
+            return res.status(401).json({ error: "รหัสผ่านไม่ถูกต้อง" });
+        }
+        // username = ไว้ล็อกอิน (แก้ไม่ได้), display_name = ชื่อที่โชว์ในแอป (แก้ได้ที่ Edit Profile)
+        req.session.user = {
+            id: user.id,
+            username: user.username,
+            display_name: user.display_name || user.username,
+            role: user.role
+        };
+        res.json({ ok: true, user: req.session.user });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: ล็อกอินแบบ guest (ไม่ต้องใช้ DB, สำหรับทดสอบ/dev) -----
+app.post("/api/guest", (req, res) => {
+    const guestId = "guest_" + Date.now();
+    const guestDisplayName = "Guest-" + String(Date.now()).slice(-4);
+    req.session.user = {
+        id: guestId,
+        username: guestId,
+        display_name: guestDisplayName,
+        role: "master",
+        guest: true
+    };
+    res.json({ ok: true, user: req.session.user });
+});
+
+// ----- API: แก้ชื่อที่โชว์ในแอป (Edit Profile -> Confirm) -----
+app.post("/api/profile", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+
+    const display_name = String((req.body && req.body.display_name) || "").trim();
+    if (!display_name) return res.status(400).json({ error: "กรุณากรอกชื่อ" });
+
+    // role: "master" หรือ "maid" เท่านั้น ถ้าไม่ส่งมาให้ใช้ค่าเดิม
+    let role = String((req.body && req.body.role) || req.session.user.role || "master").toLowerCase();
+    if (role !== "master" && role !== "maid") return res.status(400).json({ error: "Role ไม่ถูกต้อง" });
+
+    try {
+        if (!req.session.user.guest) {
+            await db.query(
+                "UPDATE users SET display_name = ?, role = ? WHERE id = ?",
+                [display_name, role, req.session.user.id]
+            );
+        }
+        // guest ก็แก้ได้ แต่เก็บแค่ใน session ไม่เขียน DB
+        req.session.user.display_name = display_name;
+        req.session.user.role = role;
+        res.json({ ok: true, user: req.session.user });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: สลับ Role (ปุ่ม Master/Maid บน navbar) -----
+app.post("/api/role", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+
+    const role = String((req.body && req.body.role) || "").toLowerCase();
+    if (role !== "master" && role !== "maid") return res.status(400).json({ error: "Role ไม่ถูกต้อง" });
+
+    try {
+        if (!req.session.user.guest) {
+            await db.query("UPDATE users SET role = ? WHERE id = ?", [role, req.session.user.id]);
+        }
+        req.session.user.role = role;
+        res.json({ ok: true, role });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: Interests ของบัญชี (เก็บเป็น JSON ในคอลัมน์ users.interests) -----
+app.get("/api/interests", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+    const me = req.session.user;
+    if (me.guest) return res.json(me.interests || []);
+
+    try {
+        const [rows] = await db.query("SELECT interests FROM users WHERE id = ?", [me.id]);
+        let list = [];
+        try { list = JSON.parse((rows[0] && rows[0].interests) || "[]"); } catch (e) { list = []; }
+        res.json(Array.isArray(list) ? list : []);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+app.post("/api/interests", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+    const me = req.session.user;
+
+    const raw = Array.isArray(req.body && req.body.interests) ? req.body.interests : [];
+    const list = [...new Set(raw.map(x => String(x).trim().slice(0, 30)).filter(Boolean))].slice(0, 30);
+
+    try {
+        if (me.guest) {
+            me.interests = list; // guest เก็บแค่ใน session
+        } else {
+            await db.query("UPDATE users SET interests = ? WHERE id = ?", [JSON.stringify(list), me.id]);
+        }
+        res.json({ ok: true, interests: list });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: ดูสถานะล็อกอินปัจจุบัน -----
+app.get("/api/me", (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+    res.json(req.session.user);
+});
+
+// ----- API: ล็อกเอาท์ -----
+app.post("/api/logout", (req, res) => {
+    req.session.destroy(() => res.json({ ok: true }));
+});
+
+// ----- API: สร้างโพสต์ใหม่ (ข้อ 3) -----
+app.post("/api/posts", upload.single("image"), async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+
+    const topic = String((req.body && req.body.topic) || "").trim();
+    const content = String((req.body && req.body.content) || "").trim();
+    if (!topic || !content) {
+        return res.status(400).json({ error: "กรอก Topic และ Description ให้ครบ" });
+    }
+
+    const image = req.file ? "/uploads/" + req.file.filename : null;
+    const me = req.session.user;
+
+    try {
+        const [result] = await db.query(
+            "INSERT INTO posts (user_id, username, topic, content, image) VALUES (?, ?, ?, ?, ?)",
+            [me.guest ? null : me.id, me.display_name || me.username, topic, content, image]
+        );
+        res.json({ ok: true, id: result.insertId });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: รายการโพสต์ (ข้อ 4-5) -----
+// /api/posts         -> โพสต์ของทุกคน เรียงใหม่สุดก่อน (Feed สาธารณะ)
+// /api/posts?mine=1  -> เฉพาะโพสต์ของคนที่ login อยู่ (My Feed)
+app.get("/api/posts", async (req, res) => {
+    try {
+        const likerKey = req.session.user ? likerKeyOf(req.session.user) : null;
+        // likeCount = จำนวนไลก์ทั้งหมดของโพสต์, liked = คนที่ login อยู่กดไลก์โพสต์นี้ไปหรือยัง
+        const selectWithLikes = `
+            SELECT p.*,
+                   COALESCE(u.display_name, p.username) AS username,
+                   (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likeCount,
+                   EXISTS(SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.liker_key = ?) AS liked
+            FROM posts p
+            LEFT JOIN users u ON u.id = p.user_id
+        `;
+
+        let rows;
+        if (req.query.mine) {
+            if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+            const me = req.session.user;
+            [rows] = await db.query(
+                selectWithLikes + " WHERE p.user_id = ? OR (p.user_id IS NULL AND p.username = ?) ORDER BY p.created_at DESC",
+                [likerKey, me.id, me.display_name || me.username]
+            );
+        } else {
+            [rows] = await db.query(selectWithLikes + " ORDER BY p.created_at DESC", [likerKey]);
+        }
+        res.json(rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// liker_key: ตัวระบุคนกดใจ ใช้แยก user ที่ login จริงกับ guest (guest id ไม่ซ้ำกันต่อ session อยู่แล้ว)
+function likerKeyOf(user) {
+    return user.guest ? "g_" + user.id : "u_" + user.id;
+}
+
+// ----- API: โพสต์เดียว (สำหรับหน้า viewfeed) พร้อมจำนวนไลก์ + ฉันไลก์ไปหรือยัง -----
+app.get("/api/posts/:id", async (req, res) => {
+    try {
+        const [rows] = await db.query(
+            "SELECT p.*, COALESCE(u.display_name, p.username) AS username FROM posts p LEFT JOIN users u ON u.id = p.user_id WHERE p.id = ?",
+            [req.params.id]
+        );
+        if (rows.length === 0) return res.status(404).json({ error: "ไม่พบโพสต์นี้" });
+
+        const post = rows[0];
+        const [[{ likeCount }]] = await db.query(
+            "SELECT COUNT(*) AS likeCount FROM likes WHERE post_id = ?", [post.id]
+        );
+        post.likeCount = likeCount;
+        post.liked = req.session.user
+            ? (await db.query("SELECT 1 FROM likes WHERE post_id = ? AND liker_key = ?",
+                [post.id, likerKeyOf(req.session.user)]))[0].length > 0
+            : false;
+
+        res.json(post);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: แก้ไขโพสต์ (เฉพาะเจ้าของโพสต์) -----
+app.put("/api/posts/:id", upload.single("image"), async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+
+    const topic = String((req.body && req.body.topic) || "").trim();
+    const content = String((req.body && req.body.content) || "").trim();
+    if (!topic || !content) {
+        return res.status(400).json({ error: "กรอก Topic และ Description ให้ครบ" });
+    }
+
+    const me = req.session.user;
+    try {
+        const [rows] = await db.query("SELECT * FROM posts WHERE id = ?", [req.params.id]);
+        if (rows.length === 0) return res.status(404).json({ error: "ไม่พบโพสต์นี้" });
+
+        const post = rows[0];
+        const isOwner = me.guest
+            ? (post.user_id === null && post.username === (me.display_name || me.username))
+            : post.user_id === me.id;
+        if (!isOwner) return res.status(403).json({ error: "แก้ได้เฉพาะโพสต์ของตัวเอง" });
+
+        const image = req.file ? "/uploads/" + req.file.filename : post.image; // ไม่เลือกรูปใหม่ = ใช้รูปเดิม
+        await db.query(
+            "UPDATE posts SET topic = ?, content = ?, image = ? WHERE id = ?",
+            [topic, content, image, post.id]
+        );
+        res.json({ ok: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: ลบโพสต์ (เฉพาะเจ้าของโพสต์) -----
+// likes กับ comments ของโพสต์นี้จะถูกลบตามอัตโนมัติ (ON DELETE CASCADE ใน DB)
+app.delete("/api/posts/:id", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+
+    const me = req.session.user;
+    try {
+        const [rows] = await db.query("SELECT * FROM posts WHERE id = ?", [req.params.id]);
+        if (rows.length === 0) return res.status(404).json({ error: "ไม่พบโพสต์นี้" });
+
+        const post = rows[0];
+        const isOwner = me.guest
+            ? (post.user_id === null && post.username === (me.display_name || me.username))
+            : post.user_id === me.id;
+        if (!isOwner) return res.status(403).json({ error: "ลบได้เฉพาะโพสต์ของตัวเอง" });
+
+        await db.query("DELETE FROM posts WHERE id = ?", [post.id]);
+
+        // ลบไฟล์รูปของโพสต์ในโฟลเดอร์ uploads ด้วย (ถ้ามี)
+        if (post.image && post.image.startsWith("/uploads/")) {
+            fs.unlink(path.join(uploadDir, path.basename(post.image)), () => {});
+        }
+
+        res.json({ ok: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: กด/ยกเลิกกดใจ (heart) -----
+app.post("/api/posts/:id/like", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+
+    const postId = req.params.id;
+    const likerKey = likerKeyOf(req.session.user);
+
+    try {
+        const [existing] = await db.query(
+            "SELECT id FROM likes WHERE post_id = ? AND liker_key = ?", [postId, likerKey]
+        );
+
+        if (existing.length > 0) {
+            await db.query("DELETE FROM likes WHERE post_id = ? AND liker_key = ?", [postId, likerKey]);
+        } else {
+            await db.query("INSERT INTO likes (post_id, liker_key) VALUES (?, ?)", [postId, likerKey]);
+        }
+
+        const [[{ likeCount }]] = await db.query(
+            "SELECT COUNT(*) AS likeCount FROM likes WHERE post_id = ?", [postId]
+        );
+        res.json({ ok: true, liked: existing.length === 0, likeCount });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+// ----- API: comment ของโพสต์ -----
+app.get("/api/posts/:id/comments", async (req, res) => {
+    try {
+        const [rows] = await db.query(
+            "SELECT c.*, COALESCE(u.display_name, c.username) AS username FROM comments c LEFT JOIN users u ON u.id = c.user_id WHERE c.post_id = ? ORDER BY c.created_at ASC", [req.params.id]
+        );
+        res.json(rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
+app.post("/api/posts/:id/comments", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+
+    const content = String((req.body && req.body.content) || "").trim().slice(0, 500);
+    if (!content) return res.status(400).json({ error: "กรุณาพิมพ์ comment" });
+
+    const me = req.session.user;
+
+    try {
+        const [result] = await db.query(
+            "INSERT INTO comments (post_id, user_id, username, content) VALUES (?, ?, ?, ?)",
+            [req.params.id, me.guest ? null : me.id, me.display_name || me.username, content]
+        );
+        const [rows] = await db.query("SELECT * FROM comments WHERE id = ?", [result.insertId]);
+        res.json({ ok: true, comment: rows[0] });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
 
 // คิวรอจับคู่ แยกตามโรล
 const waiting = { Master: [], Maid: [] };
@@ -147,6 +561,10 @@ io.on("connection", socket => {
         delete users[socket.id];
     });
 });
+
+// เพิ่มคอลัมน์ interests ให้ตาราง users อัตโนมัติถ้ายังไม่มี (เพื่อนที่ clone ไปไม่ต้องรัน SQL เพิ่มเอง)
+db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT NULL")
+    .catch(err => console.error("เพิ่มคอลัมน์ interests ไม่สำเร็จ:", err.message));
 
 server.listen(PORT, () => {
     console.log(`Okaeri Master! running at http://localhost:${PORT}/livechat/livechat.html`);

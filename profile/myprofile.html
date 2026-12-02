@@ -47,13 +47,15 @@
                         <h1 class="header_text_cen">Create Post</h1>
                         <div class="feed_container">
                             <div class="card_white">
-                                <span id="post-username"></span><br>
+                                <span id="post-username" class="js-username"></span><br>
                                 Topic
                                 <textarea id="create-topic"></textarea><br>
                                 Description
                                 <textarea id="create-content"></textarea><br>
                                 Image
-                                <button id="create-image" alt="Post image" class="img_max">Add Image</button>
+                                <input type="file" id="create-image-file" accept="image/*" style="display:none">
+                                <button type="button" id="create-image" alt="Post image" class="img_max">Add Image</button>
+                                <img id="create-image-preview" class="img_max" style="display:none">
                                 <br><br>
                         
                                 <button type="button" id="save-btn">Save</button>
@@ -64,13 +66,13 @@
                     
                     <!-- my profile & my feed content -->
                     <h1 class="header_text_cen">Profile</h1>
-                    <img src="../images/maid.png" class="img_max"
+                    <img src="../images/maid.png" class="img_max js-role-img"
                         alt="preview">
-                    <div>Username</div>
+                    <div class="js-username">Username</div>
                     <div class="role-selection">
                         Role
 						<label class="role-option">
-							<input type="radio" name="role" value="maid">Maid
+							<input type="radio" name="role" value="maid" checked disabled><span class="js-role">Maid</span>
 						</label>
 					</div>
                     <div class="cup-selection">
@@ -106,5 +108,6 @@
         <script type="text/javascript" src="../js/popup.js"></script>  
         <script type="text/javascript" src="myprofile.js"></script>   
         <script type="text/javascript" src="../js/roleswitch.js"></script>  
+        <script type="text/javascript" src="../js/auth.js"></script>
     </body>
 </html>

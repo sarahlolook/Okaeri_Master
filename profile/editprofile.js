@@ -1,4 +1,59 @@
 const rolePreview = document.getElementById("role-preview");
+const usernameInput = document.getElementById("username");
+const editProfileForm = document.getElementById("editProfileForm");
+
+// โหลดชื่อปัจจุบัน (display_name) มาใส่ในช่อง Username ตอนเปิดหน้า
+(async () => {
+    const me = await window.okaeriGetMe();
+    if (!me) return;
+    usernameInput.value = me.display_name || me.username;
+
+    // ติ๊ก Role ปัจจุบันของบัญชี + เปลี่ยนรูปตัวอย่างให้ตรง
+    const current = document.querySelector(`input[name="role"][value="${me.role === "maid" ? "maid" : "master"}"]`);
+    if (current) {
+        current.checked = true;
+        rolePreview.src = current.value === "maid" ? "../images/maid.png" : "../images/master.png";
+    }
+})();
+
+// กด Confirm -> บันทึกชื่อใหม่ (display_name) ไป server, ไม่เปลี่ยน username ที่ใช้ login
+editProfileForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const newName = usernameInput.value.trim();
+    if (!newName) {
+        alert("กรุณากรอกชื่อ");
+        return;
+    }
+
+    const roleInput = document.querySelector('input[name="role"]:checked');
+    const selectedRole = roleInput ? roleInput.value : undefined;
+
+    try {
+        const res = await fetch("/api/profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ display_name: newName, role: selectedRole })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            alert(data.error || "บันทึกไม่สำเร็จ");
+            return;
+        }
+
+        // ให้ปุ่มสลับ Role บน navbar (roleswitch.js) ตรงกับ Role ใหม่ด้วย
+        if (data.user && data.user.role) {
+            localStorage.setItem("userRole", data.user.role === "maid" ? "Maid" : "Master");
+        }
+
+        alert("บันทึกโปรไฟล์เรียบร้อย");
+        window.location.href = "myprofile.html";
+    } catch (err) {
+        console.error(err);
+        alert("เชื่อมต่อ server ไม่ได้");
+    }
+});
 
 // Get all role radio buttons
 const roleOptions = document.querySelectorAll('input[name="role"]');
@@ -26,14 +81,14 @@ const available = [
     "Art", "Photography"
 ];
 
-// Load previously saved interests
-let selected = JSON.parse(localStorage.getItem("selectedInterests")) 
-    || ["Baking", "Gaming", "Music"];
+// Interests ของบัญชี: โหลดจาก DB (เดิมเก็บใน localStorage เลยเหมือนกันทุกบัญชีในเครื่อง)
+let selected = [];
+let savedSelected = []; // ค่าที่บันทึกไว้ล่าสุด ใช้ตอนกด Reset
 
 const selectedBox = document.getElementById("selected-interests");
 const availableBox = document.getElementById("available-interests");
 
-// Display selected interests
+// แสดง Interest ที่เลือกไว้ (กด × เพื่อเอาออก)
 function showSelected() {
     selectedBox.innerHTML = "";
 
@@ -47,52 +102,46 @@ function showSelected() {
     });
 }
 
-// Display available interests
+// แสดง Available Interests เฉพาะอันที่ยังไม่ได้เลือก (เลือกแล้วจะย้ายขึ้นไปข้างบน)
 function showAvailable() {
     availableBox.innerHTML = "";
 
-    available.forEach(interest => {
-        availableBox.innerHTML += `
-            <label>
-                <input type="checkbox"
-                    value="${interest}"
-                    ${selected.includes(interest) ? "checked" : ""}>
-                ${interest}
-            </label>
-        `;
-    });
+    available
+        .filter(interest => !selected.includes(interest))
+        .forEach(interest => {
+            availableBox.innerHTML += `
+                <label>
+                    <input type="checkbox" value="${interest}">
+                    ${interest}
+                </label>
+            `;
+        });
 }
 
-// Select or deselect available interests
+function refreshInterests() {
+    showSelected();
+    showAvailable();
+}
+
+// กดอันใน Available -> ย้ายขึ้นไปข้างบน
 availableBox.addEventListener("change", function(event) {
     const interest = event.target.value;
-
-    if (event.target.checked) {
-        if (!selected.includes(interest)) {
-            selected.push(interest);
-        }
-    } else {
-        selected = selected.filter(item => item !== interest);
+    if (interest && !selected.includes(interest)) {
+        selected.push(interest);
     }
-    showSelected();
-    showAvailable();
+    refreshInterests();
 });
 
-// Remove selected interests by clicking them
+// กด × ข้างบน -> เอาออก (ถ้าเป็นอันใน Available จะกลับลงไปข้างล่าง)
 selectedBox.addEventListener("click", function(event) {
     const button = event.target.closest(".interest-tag");
-
     if (!button) return;
 
-    selected = selected.filter(
-        item => item !== button.dataset.interest
-    );
-
-    showSelected();
-    showAvailable();
+    selected = selected.filter(item => item !== button.dataset.interest);
+    refreshInterests();
 });
 
-// Add custom interest
+// เพิ่ม Interest เอง
 document.getElementById("add-interest").addEventListener("click", function() {
     const input = document.getElementById("custom-interest");
     const interest = input.value.trim();
@@ -100,24 +149,47 @@ document.getElementById("add-interest").addEventListener("click", function() {
     if (interest && !selected.includes(interest)) {
         selected.push(interest);
         input.value = "";
-
-        showSelected();
+        refreshInterests();
     }
 });
 
-// Initial display
-showSelected();
-showAvailable();
-
-// Confirm interests
-document.getElementById("confirm-interests").addEventListener("click", function() {
-    saveInterests();
-
-    alert("Interests updated!");
-    window.location.href = "myprofile.html";
+// Reset -> กลับเป็นค่าที่บันทึกไว้ล่าสุด
+document.getElementById("reset-interests").addEventListener("click", function() {
+    selected = [...savedSelected];
+    refreshInterests();
 });
 
-// Save selected interests
-function saveInterests() {
-    localStorage.setItem("selectedInterests", JSON.stringify(selected));
-}
+// Confirm -> บันทึกลง DB
+document.getElementById("confirm-interests").addEventListener("click", async function() {
+    try {
+        const res = await fetch("/api/interests", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ interests: selected })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            alert(data.error || "บันทึกไม่สำเร็จ");
+            return;
+        }
+        alert("Interests updated!");
+        window.location.href = "myprofile.html";
+    } catch (err) {
+        console.error(err);
+        alert("เชื่อมต่อ server ไม่ได้");
+    }
+});
+
+// โหลดค่าเริ่มต้นจาก DB
+(async () => {
+    try {
+        const res = await fetch("/api/interests");
+        if (res.ok) {
+            savedSelected = await res.json();
+            selected = [...savedSelected];
+        }
+    } catch (err) {
+        console.error(err);
+    }
+    refreshInterests();
+})();

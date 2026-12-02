@@ -391,6 +391,19 @@ button.no_link_style:hover, button.no_link_style:active {
     background: palevioletred;
     border: 3px solid pink !important;
 }
+.heart_count {
+    font-size: 0.9rem;
+    color: palevioletred;
+    margin-left: 4px;
+}
+.comment {
+    border-top: 1px solid pink;
+    padding: 6px 0;
+}
+.comment small {
+    color: gray;
+    font-size: 0.8rem;
+}
 
 /* on phone */
 @media screen and (max-width: 100rem) {
