@@ -43,10 +43,21 @@ const messagesBox = document.getElementById("chat_messages");
 // ชื่อ: มาจากบัญชีที่ login อยู่ (display_name ที่ตั้งใน Edit Profile) ดึงมาครั้งเดียวตอนเปิดหน้าแล้ว cache ไว้
 // โรล: ใช้ค่าจากปุ่ม Switch-Role ด้านบน (localStorage "userRole")
 let myLoginName = "Guest"; // ค่าตั้งต้น ระหว่างรอ fetch /api/me
+let myInterests = [];      // จาก /api/interests (ส่งให้อีกฝ่ายเห็นในโปรไฟล์)
 function getMyProfile() {
     const role = localStorage.getItem("userRole") === "Maid" ? "Maid" : "Master";
-    return { name: myLoginName, role };
+    // Fav Cup: ตอนนี้หน้าโปรไฟล์ยังไม่ได้บันทึกค่า ใช้ localStorage "favCup" ถ้ามี ไม่งั้นเป็น Cup1
+    const favCup = localStorage.getItem("favCup") || "Cup1";
+    return { name: myLoginName, role, favCup, interests: myInterests };
 }
+
+// ดึง Interest ของบัญชีไว้ส่งตอนหาคู่
+(async () => {
+    try {
+        const res = await fetch("/api/interests");
+        if (res.ok) myInterests = await res.json();
+    } catch (e) { /* ไม่มี interest ก็แชทได้ */ }
+})();
 
 function showMyInfo() {
     const me = getMyProfile();
@@ -130,22 +141,44 @@ function roleLabelOf(role) {
 }
 
 // เติมเนื้อหา popup โปรไฟล์ (popup.js จะคัดลอก innerHTML ของ template ไปแสดง)
+// หน้าตาเหมือนการ์ด Profile ในหน้า myprofile.html (ใช้ class เดียวกัน CSS จะได้ตรงกัน)
 function fillProfileTemplate(template, p) {
-    template.innerHTML = "";
-    const h1 = document.createElement("h1");
-    h1.className = "header_text_cen";
-    h1.textContent = "Profile";
-    const img = document.createElement("img");
+    template.innerHTML = `
+        <h1 class="header_text_cen">Profile</h1>
+        <img class="img_max" alt="">
+        <div class="pfp_name"></div>
+        <div class="role-selection">
+            Role
+            <label class="role-option">
+                <input type="radio" name="partner_role" checked disabled><span class="pfp_role"></span>
+            </label>
+        </div>
+        <div class="cup-selection">
+            Fav Cup
+            <label>
+                <input type="radio" name="partner_cup" checked disabled><span class="pfp_cup"></span>
+            </label>
+        </div>
+        <hr>
+        Interest
+        <div class="interest-selection pfp_interests"></div>
+    `;
+    // ใส่ข้อมูลด้วย textContent กันการแทรกโค้ด HTML
+    const img = template.querySelector("img");
     img.src = p.avatar;
-    img.className = "viewpfp_img_max";
     img.alt = p.name;
-    const nameP = document.createElement("p");
-    const b = document.createElement("b");
-    b.textContent = p.name;
-    nameP.appendChild(b);
-    const roleP = document.createElement("p");
-    roleP.textContent = "บทบาท: " + roleLabelOf(p.role);
-    template.append(h1, img, nameP, roleP);
+    template.querySelector(".pfp_name").textContent = p.name;
+    template.querySelector(".pfp_role").textContent = roleLabelOf(p.role);
+    template.querySelector(".pfp_cup").textContent = p.favCup || "-";
+
+    const box = template.querySelector(".pfp_interests");
+    (p.interests || []).forEach(interest => {
+        const span = document.createElement("span");
+        span.className = "interest-option";
+        span.textContent = interest;
+        box.appendChild(span);
+    });
+    if (!p.interests || p.interests.length === 0) box.textContent = "-";
 }
 
 // การ์ดมุมซ้ายบน (ปุ่ม View Profile) = โปรไฟล์ของคู่สนทนา
