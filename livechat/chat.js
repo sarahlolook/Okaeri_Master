@@ -28,7 +28,6 @@ chatbox.innerHTML = `
     </div>
     <div id="chat_bar" class="chat_bar" style="display:none">
         <span id="chat_status"></span>
-        <button type="button" id="chat_partner_btn" style="display:none">ดูโปรไฟล์คู่สนทนา</button>
         <button type="button" id="chat_leave">ออกจากบทสนทนา</button>
         <button type="button" id="chat_next" style="display:none">หาคู่สนทนาใหม่</button>
     </div>
@@ -71,7 +70,6 @@ function setState(newState) {
     nextBtn.style.display = state === "ended" ? "inline-block" : "none";
     msgInput.disabled = state !== "chatting";
     quickBox.style.display = state === "chatting" ? "flex" : "none";
-    if (state !== "chatting") partnerBtn.style.display = "none";
     updateSendButton();
 }
 
@@ -126,9 +124,6 @@ function addMessage(fromMe, name, content, time) {
 function roleLabelOf(role) {
     return role === "Maid" ? "Maid" : "Master";
 }
-function avatarOf(role) {
-    return role === "Maid" ? "../images/maid.png" : "../images/master.png";
-}
 
 // เติมเนื้อหา popup โปรไฟล์ (popup.js จะคัดลอก innerHTML ของ template ไปแสดง)
 function fillProfileTemplate(template, p) {
@@ -149,44 +144,30 @@ function fillProfileTemplate(template, p) {
     template.append(h1, img, nameP, roleP);
 }
 
-// การ์ดมุมซ้ายบน = โปรไฟล์ของ "เรา" เสมอ
-const myTemplate = document.createElement("div");
-myTemplate.id = "popup_me";
-myTemplate.className = "popup_card popup_style";
-myTemplate.style.display = "none";
-document.getElementById("popup_pfp").after(myTemplate);
-document.querySelector(".viewpfp_card").dataset.popup = "popup_me";
+// การ์ดมุมซ้ายบน (ปุ่ม View Profile) = โปรไฟล์ของคู่สนทนา
+// ก่อนจับคู่จะเป็นการ์ดเริ่มต้น "View Profile"
+const cardImg = document.querySelector(".viewpfp_img");
+const cardInfo = document.querySelector(".viewpfp_info");
+const defaultCardImg = cardImg.getAttribute("src");
 
-function showMyCard() {
-    const me = getMyProfile();
-    const p = { name: me.name, role: me.role, avatar: avatarOf(me.role) };
-
-    document.querySelector(".viewpfp_img").src = p.avatar;
-    const info = document.querySelector(".viewpfp_info");
-    info.innerHTML = "";
-    const b = document.createElement("b");
-    b.textContent = p.name;
-    info.append(b, document.createElement("br"), document.createTextNode(roleLabelOf(p.role)));
-
-    fillProfileTemplate(myTemplate, p);
-}
-
-// โปรไฟล์คู่สนทนา: เปิดจากปุ่ม "ดูโปรไฟล์ ..." ในแถบบนของกล่องแชท
-const partnerBtn = document.getElementById("chat_partner_btn");
 function showPartnerProfile(p) {
     const template = document.getElementById("popup_pfp");
+
     if (!p) {
-        template.innerHTML = "";
-        partnerBtn.style.display = "none";
+        cardImg.src = defaultCardImg;
+        cardInfo.innerHTML = "<b>View Profile</b>";
+        template.innerHTML = '<h1 class="header_text_cen">Profile</h1><p>ยังไม่มีคู่สนทนา</p>';
         return;
     }
-    fillProfileTemplate(template, p);
-    partnerBtn.textContent = "ดูโปรไฟล์ " + p.name;
-    partnerBtn.style.display = "inline-block";
-}
-partnerBtn.addEventListener("click", () => showPopup("popup_pfp"));   // showPopup มาจาก popup.js
 
-showMyCard();
+    cardImg.src = p.avatar;
+    cardInfo.innerHTML = "";
+    const b = document.createElement("b");
+    b.textContent = p.name;
+    cardInfo.append(b, document.createElement("br"), document.createTextNode(roleLabelOf(p.role)));
+
+    fillProfileTemplate(template, p);
+}
 
 // ---------- Quick Phrases: ข้อความสำเร็จรูปแยกตามโรล ----------
 const quickPhrases = {
@@ -270,7 +251,7 @@ document.getElementById("popup").addEventListener("click", e => {
 
 // ---------- รับข้อมูลจากเซิร์ฟเวอร์ ----------
 // ถ้าผู้ใช้กด Switch-Role จากแท็บอื่น ให้ข้อความอัปเดตตาม
-window.addEventListener("storage", () => { showMyInfo(); showMyCard(); });
+window.addEventListener("storage", showMyInfo);
 
 socket.on("connect", () => {
     connectionText.textContent = "Connected";
