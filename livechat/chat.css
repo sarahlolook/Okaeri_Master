@@ -78,6 +78,9 @@
     height: 80px;
     object-fit: contain;
 }
+#chat_me {
+    color: #8a6d78;
+}
 
 /* Quick Phrases */
 .quick_phrases {
