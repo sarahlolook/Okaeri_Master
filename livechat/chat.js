@@ -208,8 +208,8 @@ function showPartnerProfile(p) {
 
 // ---------- Quick Phrases: ข้อความสำเร็จรูปแยกตามโรล ----------
 const quickPhrases = {
-    Maid: ["ยินดีต้อนรับกลับค่ะ นายท่าน", "วันนี้เหนื่อยไหมคะ", "พักผ่อนให้สบายนะคะ"],
-    Master: ["กลับมาแล้ว", "ขอชาสักถ้วยได้ไหม", "ขอบคุณที่ดูแลนะ"]
+    Maid: ["ยินดีต้อนรับกลับค่ะ นายท่าน", "วันนี้เหนื่อยไหมคะ", "พักผ่อนให้สบายนะคะ", "(⁠*⁠˘⁠︶⁠˘⁠*⁠)⁠.⁠｡⁠*⁠♡"],
+    Master: ["กลับมาแล้ว", "ขอชาสักถ้วยได้ไหม", "ขอบคุณที่ดูแลนะ", "(⁠ ⁠◜⁠‿⁠◝⁠ ⁠)⁠♡"]
 };
 
 // วางแถวปุ่มไว้เหนือช่องพิมพ์ข้อความ
@@ -380,6 +380,55 @@ socket.on("piano_note", data => {
         key.classList.add("pressed");
         setTimeout(() => key.classList.remove("pressed"), 200);
     }
+});
+
+// ---------- Serve: ส่งของขวัญให้อีกฝ่าย ----------
+// ใช้ gifts จาก serve_tea.js ของเพื่อน
+// popup.js คัดลอก HTML ไปแสดง ทำให้ click เดิมของปุ่มหายไป จึงใส่ data-gift-id ไว้แล้วดักคลิกจาก popup แทน
+document.querySelectorAll("#gift_list .gift_button").forEach((btn, i) => {
+    btn.dataset.giftId = gifts[i].id;
+});
+
+// หน้าต่าง "ได้รับของขวัญ" (template ซ่อนไว้ ให้ popup.js คัดลอกไปแสดง)
+const giftTemplate = document.createElement("div");
+giftTemplate.id = "popup_gift_received";
+giftTemplate.className = "popup_card popup_style";
+giftTemplate.style.display = "none";
+document.getElementById("popup_serve").after(giftTemplate);
+
+function findGift(id) {
+    return gifts.find(g => g.id === id);
+}
+
+document.getElementById("popup").addEventListener("click", e => {
+    const btn = e.target.closest("#popup_content .gift_button");
+    if (!btn || !btn.dataset.giftId || state !== "chatting") return;
+
+    const gift = findGift(Number(btn.dataset.giftId));
+    if (!gift) return;
+    socket.emit("gift", gift.id);
+    document.getElementById("popup").style.display = "none";
+    addSystemMessage(`คุณส่ง ${gift.name} ให้ ${partner ? partner.name : "คู่สนทนา"} แล้ว`);
+});
+
+socket.on("gift", data => {
+    const gift = findGift(data.giftId);
+    if (!gift) return;
+
+    giftTemplate.innerHTML = `
+        <h2 class="header_text_cen">ได้รับของขวัญ!</h2>
+        <img class="gift_image" alt="">
+        <p class="gift_from"></p>
+        <p class="gift_desc"></p>
+    `;
+    const img = giftTemplate.querySelector("img");
+    img.src = gift.image;
+    img.alt = gift.name;
+    giftTemplate.querySelector(".gift_from").textContent = `${data.name} ส่ง ${gift.name} ให้คุณ`;
+    giftTemplate.querySelector(".gift_desc").textContent = gift.description;
+
+    showPopup("popup_gift_received");   // showPopup มาจาก popup.js
+    addSystemMessage(`${data.name} ส่ง ${gift.name} ให้คุณ`);
 });
 
 // ---------- ข้อ 8: เตือนก่อนออกจากหน้า ----------

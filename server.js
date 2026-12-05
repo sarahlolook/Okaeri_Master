@@ -552,6 +552,15 @@ io.on("connection", socket => {
         socket.to(me.roomId).emit("piano_note", { index: i, name: me.name });
     });
 
+    // Serve: ส่งของขวัญ (ชา ดอกไม้ เค้ก) ให้อีกฝ่าย ส่งแค่ id ฝั่งหน้าเว็บหารูปเองจาก gifts ใน serve_tea.js
+    socket.on("gift", giftId => {
+        const me = users[socket.id];
+        const id = Number(giftId);
+        if (!me || !me.roomId || !Number.isInteger(id) || id < 1 || id > 50) return;
+
+        socket.to(me.roomId).emit("gift", { giftId: id, name: me.name, time: new Date().toISOString() });
+    });
+
     // กดออกจากบทสนทนา
     socket.on("leave_chat", () => {
         leaveRoom(socket);

@@ -78,6 +78,9 @@
     height: 80px;
     object-fit: contain;
 }
+#chat_me {
+    color: #8a6d78;
+}
 
 /* Quick Phrases */
 .quick_phrases {
@@ -97,4 +100,17 @@
 }
 .quick_btn:hover {
     background: #ffd6e2;
+}
+
+/* หน้าต่างได้รับของขวัญ */
+.gift_from {
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.1em;
+    margin: 12px 0 4px;
+}
+.gift_desc {
+    text-align: center;
+    color: #8a6d78;
+    margin: 0;
 }
