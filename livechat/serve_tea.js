@@ -1,20 +1,20 @@
 const gifts = [
     {
         id: 1,
-        name: "Tea",
-        image: "../images/stickers/sticker1.png",
+        name: "Welcome Drink",
+        image: "../images/drinks/drink_icon.png",
         description: "A warm cup of tea!"
     },
     {
         id: 2,
-        name: "Flowers",
-        image: "../images/stickers/sticker1.png",
+        name: "Hot Camomile",
+        image: "../images/drinks/drink2_icon.png",
         description: "A lovely bouquet of flowers!"
     },
     {
         id: 3,
-        name: "Cake",
-        image: "../images/stickers/sticker1.png",
+        name: "Star Cup",
+        image: "../images/drinks/drink3_icon.png",
         description: "A sweet treat for you!"
     }
 ];

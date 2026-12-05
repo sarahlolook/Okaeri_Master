@@ -400,6 +400,10 @@ button.no_link_style:hover, button.no_link_style:active {
     color: rgb(255, 151, 168);
     text-align: right;
 }
+.user-id {
+    display: block;
+    color: palevioletred;
+}
 .heart_button {
     padding-top: 0;
     font-size: clamp(1.5rem, 2vw, 4rem);
@@ -466,10 +470,16 @@ button.no_link_style:hover, button.no_link_style:active {
         top: 0;
         left: 0;
     }
-    .phone_navbar_top a.right {
+    .phone_navbar_top:has(.roleSwitch) button.right {
+        margin-left: auto;
         display: flex;
-        align-items: center;     /* vertical center */
-        justify-content: center; /* horizontal center */
+        align-items: center;
+    }
+    /* Maid doesn't exist: push logout to the right */
+    .phone_navbar_top:not(:has(.roleSwitch)) a.right {
+        margin-left: auto; 
+        display: flex;
+        align-items: center;
     }
     .phone_navbar_btm {
         display: flex;

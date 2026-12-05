@@ -11,12 +11,15 @@
     scrollbar-color: rgb(255, 151, 168) pink;
 }
 .gift_button {
+    width: auto;
     margin: 10px;
     font-size: larger;
+    font-weight: bold;
+    color: darkgoldenrod;
 }
 .gift_image {
     display: block;
-    width: 60%;
+    width: 70%;
     height: auto;
     min-width:100px;
     padding: 0;
@@ -28,4 +31,4 @@
         overflow-y: scroll;
         height: 250px;
     }
-}
+}

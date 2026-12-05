@@ -146,7 +146,7 @@ function fillProfileTemplate(template, p) {
     template.innerHTML = `
         <h1 class="header_text_cen">Profile</h1>
         <img class="img_max" alt="">
-        <div class="pfp_name"></div>
+        <div class="profile-username"></div>
         <div class="role-selection">
             Role
             <label class="role-option">
@@ -167,7 +167,7 @@ function fillProfileTemplate(template, p) {
     const img = template.querySelector("img");
     img.src = p.avatar;
     img.alt = p.name;
-    template.querySelector(".pfp_name").textContent = p.name;
+    template.querySelector(".profile-username").textContent = p.name;
     template.querySelector(".pfp_role").textContent = roleLabelOf(p.role);
     template.querySelector(".pfp_cup").textContent = p.favCup || "-";
 
