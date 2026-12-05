@@ -1,12 +1,13 @@
 // Okaeri Master! - Live Chat server (Express + Socket.IO)
-// วิธีรัน: npm install  แล้ว  node server.js
+// วิธีรัน: ใส่ DATABASE_URL ในไฟล์ .env แล้ว npm install และ npm start
 // เปิด http://localhost:3000 (หน้าแรก index.html: สมัคร / ล็อกอิน)
 
 const express = require("express");
 const http = require("http");
 const path = require("path");
 const { Server } = require("socket.io");
-const mysql = require("mysql2/promise");
+require("dotenv").config(); // อ่านค่าจากไฟล์ .env (DATABASE_URL)
+const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
 const session = require("express-session");
 const multer = require("multer");
@@ -18,66 +19,85 @@ const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
 
-// ----- MySQL (XAMPP) -----
-const DB_CONFIG = { host: "localhost", user: "root", password: "" };
-const DB_NAME = "okaeri_master";
+// ----- Supabase (PostgreSQL) -----
+// ใส่ connection string ของ Supabase ไว้ในไฟล์ .env ชื่อ DATABASE_URL (ดูตัวอย่างใน .env.example)
+if (!process.env.DATABASE_URL) {
+    console.error("ยังไม่ได้ตั้งค่า DATABASE_URL ในไฟล์ .env (ดูวิธีใน .env.example)");
+    process.exit(1);
+}
 
-const db = mysql.createPool({ ...DB_CONFIG, database: DB_NAME });
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+    connectionTimeoutMillis: 15000 // ต่อไม่ติดภายใน 15 วิ ให้ขึ้น error แทนการค้างเงียบ
+});
 
-// ----- สร้าง database + ตารางให้อัตโนมัติตอนเปิด server (ไม่ต้องรัน SQL เอง) -----
+// ตัวช่วยให้โค้ดเดิมที่เขียนแบบ MySQL ใช้ต่อได้:
+// - แปลง ? เป็น $1, $2, ... ตามแบบ PostgreSQL
+// - คืนค่าเป็น [rows] เหมือนเดิม
+// - INSERT จะคืน [{ insertId }] เหมือนเดิม
+const db = {
+    async query(sql, params = []) {
+        let n = 0;
+        let text = sql.replace(/\?/g, () => "$" + (++n));
+        const isInsert = /^\s*INSERT\s/i.test(text);
+        if (isInsert && !/RETURNING/i.test(text)) text += " RETURNING id";
+        const result = await pool.query(text, params);
+        if (isInsert) {
+            return [{ insertId: result.rows[0] && result.rows[0].id, affectedRows: result.rowCount }];
+        }
+        return [result.rows];
+    }
+};
+
+// ----- สร้างตารางให้อัตโนมัติตอนเปิด server (ไม่ต้องรัน SQL เอง) -----
 // ใช้ IF NOT EXISTS ทั้งหมด: รันซ้ำกี่รอบก็ได้ ข้อมูลเดิมไม่หาย
 async function initDatabase() {
-    const conn = await mysql.createConnection(DB_CONFIG);
-    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci`);
-    await conn.end();
-
     const statements = [
         `CREATE TABLE IF NOT EXISTS users (
-            id INT AUTO_INCREMENT PRIMARY KEY,
+            id SERIAL PRIMARY KEY,
             username VARCHAR(50) NOT NULL UNIQUE,
             display_name VARCHAR(50) NOT NULL DEFAULT '',
             password VARCHAR(255) NOT NULL,
             bday DATE NOT NULL,
-            role ENUM('master','maid') NOT NULL,
+            role VARCHAR(10) NOT NULL CHECK (role IN ('master', 'maid')),
             email VARCHAR(100),
             interests TEXT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            created_at TIMESTAMPTZ DEFAULT now()
         )`,
-        // DB เก่าที่สร้างไว้ก่อนมีคอลัมน์เหล่านี้
-        `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name VARCHAR(50) NOT NULL DEFAULT '' AFTER username`,
-        `ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT NULL`,
-        `UPDATE users SET display_name = username WHERE display_name = ''`,
         `CREATE TABLE IF NOT EXISTS posts (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            user_id INT NULL,
+            id SERIAL PRIMARY KEY,
+            user_id INT NULL REFERENCES users(id) ON DELETE SET NULL,
             username VARCHAR(50) NOT NULL,
             topic VARCHAR(200) NOT NULL,
             content TEXT NOT NULL,
             image VARCHAR(255),
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+            created_at TIMESTAMPTZ DEFAULT now()
         )`,
         `CREATE TABLE IF NOT EXISTS likes (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            post_id INT NOT NULL,
+            id SERIAL PRIMARY KEY,
+            post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
             liker_key VARCHAR(64) NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE KEY uniq_post_liker (post_id, liker_key),
-            FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+            created_at TIMESTAMPTZ DEFAULT now(),
+            UNIQUE (post_id, liker_key)
         )`,
         `CREATE TABLE IF NOT EXISTS comments (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            post_id INT NOT NULL,
-            user_id INT NULL,
+            id SERIAL PRIMARY KEY,
+            post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+            user_id INT NULL REFERENCES users(id) ON DELETE SET NULL,
             username VARCHAR(50) NOT NULL,
             content VARCHAR(500) NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+            created_at TIMESTAMPTZ DEFAULT now()
         )`
     ];
     for (const sql of statements) {
-        await db.query(sql);
+        await pool.query(sql);
+    }
+
+    // เปิด RLS (ล็อกตาราง) กันคนนอกอ่าน/แก้ข้อมูลผ่าน Data API ของ Supabase โดยตรง
+    // server นี้ต่อด้วยบัญชี postgres ซึ่งข้าม RLS ได้ เว็บจึงทำงานเหมือนเดิม
+    for (const table of ["users", "posts", "likes", "comments"]) {
+        await pool.query(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`);
     }
 }
 
@@ -305,7 +325,7 @@ app.get("/api/posts", async (req, res) => {
         const selectWithLikes = `
             SELECT p.*,
                    COALESCE(u.display_name, p.username) AS username,
-                   (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likeCount,
+                   (SELECT COUNT(*)::int FROM likes l WHERE l.post_id = p.id) AS "likeCount",
                    EXISTS(SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.liker_key = ?) AS liked
             FROM posts p
             LEFT JOIN users u ON u.id = p.user_id
@@ -317,7 +337,7 @@ app.get("/api/posts", async (req, res) => {
             const me = req.session.user;
             [rows] = await db.query(
                 selectWithLikes + " WHERE p.user_id = ? OR (p.user_id IS NULL AND p.username = ?) ORDER BY p.created_at DESC",
-                [likerKey, me.id, me.display_name || me.username]
+                [likerKey, me.guest ? null : me.id, me.display_name || me.username]
             );
         } else {
             [rows] = await db.query(selectWithLikes + " ORDER BY p.created_at DESC", [likerKey]);
@@ -345,7 +365,7 @@ app.get("/api/posts/:id", async (req, res) => {
 
         const post = rows[0];
         const [[{ likeCount }]] = await db.query(
-            "SELECT COUNT(*) AS likeCount FROM likes WHERE post_id = ?", [post.id]
+            'SELECT COUNT(*)::int AS "likeCount" FROM likes WHERE post_id = ?', [post.id]
         );
         post.likeCount = likeCount;
         post.liked = req.session.user
@@ -442,7 +462,7 @@ app.post("/api/posts/:id/like", async (req, res) => {
         }
 
         const [[{ likeCount }]] = await db.query(
-            "SELECT COUNT(*) AS likeCount FROM likes WHERE post_id = ?", [postId]
+            'SELECT COUNT(*)::int AS "likeCount" FROM likes WHERE post_id = ?', [postId]
         );
         res.json({ ok: true, liked: existing.length === 0, likeCount });
     } catch (err) {
@@ -631,15 +651,16 @@ io.on("connection", socket => {
 });
 
 // เตรียม DB ให้เสร็จก่อน แล้วค่อยเปิด server
+console.log("กำลังเชื่อมต่อ Supabase...");
 initDatabase()
     .then(() => {
-        console.log(`Database "${DB_NAME}" พร้อมใช้งาน`);
+        console.log("เชื่อมต่อ Supabase สำเร็จ ตารางพร้อมใช้งาน");
         server.listen(PORT, () => {
             console.log(`Okaeri Master! running at http://localhost:${PORT}/`);
         });
     })
     .catch(err => {
         console.error("เชื่อมต่อ/สร้าง database ไม่สำเร็จ:", err.message);
-        console.error("-> เช็คว่าเปิด MySQL ใน XAMPP แล้ว (ปุ่ม Start ต้องขึ้นเขียว)");
+        console.error("-> เช็ค DATABASE_URL ในไฟล์ .env (รหัสผ่านถูกไหม, ใช้ลิงก์แบบ Session pooler)");
         process.exit(1);
     });
