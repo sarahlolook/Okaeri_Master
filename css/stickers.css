@@ -1,5 +1,5 @@
 .popup_stickers_style {
-    margin-top: 200px;
+    margin-top: 350px;
     width: 70%;
     background-color: lavender;
     border: 5px solid purple;
@@ -10,12 +10,24 @@
     gap: 15px;
     padding: 10px;
     overflow-x: scroll;
+
+    scrollbar-width: thin;
+    scrollbar-color: slateblue lavender;
 }
 
 img.sticker_img{
-    width: 50%;
+    width: 60%;
     min-width:100px;
     padding: 0;
     margin: 0 auto;
     height: auto;
-}
+}
+@media screen and (max-width: 62rem) {
+    .popup_stickers_style {
+        margin-top: 200px;
+    }
+    img.sticker_img {
+        width: 100%;
+        padding: 7px;
+    }
+}

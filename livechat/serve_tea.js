@@ -47,4 +47,4 @@ function sendGift(gift) {
     console.log("Sending gift:", gift.name);
 
     // We'll connect this to Socket.IO next.
-}
+}

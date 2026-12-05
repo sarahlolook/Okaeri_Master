@@ -1,6 +1,6 @@
 // Okaeri Master! - Live Chat server (Express + Socket.IO)
 // วิธีรัน: npm install  แล้ว  node server.js
-// เปิด http://localhost:3000/livechat/livechat.html
+// เปิด http://localhost:3000 (หน้าแรก index.html: สมัคร / ล็อกอิน)
 
 const express = require("express");
 const http = require("http");
@@ -19,12 +19,67 @@ const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 
 // ----- MySQL (XAMPP) -----
-const db = mysql.createPool({
-    host: "localhost",
-    user: "root",
-    password: "",
-    database: "okaeri_master"
-});
+const DB_CONFIG = { host: "localhost", user: "root", password: "" };
+const DB_NAME = "okaeri_master";
+
+const db = mysql.createPool({ ...DB_CONFIG, database: DB_NAME });
+
+// ----- สร้าง database + ตารางให้อัตโนมัติตอนเปิด server (ไม่ต้องรัน SQL เอง) -----
+// ใช้ IF NOT EXISTS ทั้งหมด: รันซ้ำกี่รอบก็ได้ ข้อมูลเดิมไม่หาย
+async function initDatabase() {
+    const conn = await mysql.createConnection(DB_CONFIG);
+    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci`);
+    await conn.end();
+
+    const statements = [
+        `CREATE TABLE IF NOT EXISTS users (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(50) NOT NULL UNIQUE,
+            display_name VARCHAR(50) NOT NULL DEFAULT '',
+            password VARCHAR(255) NOT NULL,
+            bday DATE NOT NULL,
+            role ENUM('master','maid') NOT NULL,
+            email VARCHAR(100),
+            interests TEXT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )`,
+        // DB เก่าที่สร้างไว้ก่อนมีคอลัมน์เหล่านี้
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name VARCHAR(50) NOT NULL DEFAULT '' AFTER username`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT NULL`,
+        `UPDATE users SET display_name = username WHERE display_name = ''`,
+        `CREATE TABLE IF NOT EXISTS posts (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NULL,
+            username VARCHAR(50) NOT NULL,
+            topic VARCHAR(200) NOT NULL,
+            content TEXT NOT NULL,
+            image VARCHAR(255),
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+        )`,
+        `CREATE TABLE IF NOT EXISTS likes (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            post_id INT NOT NULL,
+            liker_key VARCHAR(64) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_post_liker (post_id, liker_key),
+            FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+        )`,
+        `CREATE TABLE IF NOT EXISTS comments (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            post_id INT NOT NULL,
+            user_id INT NULL,
+            username VARCHAR(50) NOT NULL,
+            content VARCHAR(500) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+        )`
+    ];
+    for (const sql of statements) {
+        await db.query(sql);
+    }
+}
 
 // ----- โฟลเดอร์เก็บรูปโพสต์ -----
 const uploadDir = path.join(__dirname, "uploads");
@@ -575,10 +630,16 @@ io.on("connection", socket => {
     });
 });
 
-// เพิ่มคอลัมน์ interests ให้ตาราง users อัตโนมัติถ้ายังไม่มี (เพื่อนที่ clone ไปไม่ต้องรัน SQL เพิ่มเอง)
-db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT NULL")
-    .catch(err => console.error("เพิ่มคอลัมน์ interests ไม่สำเร็จ:", err.message));
-
-server.listen(PORT, () => {
-    console.log(`Okaeri Master! running at http://localhost:${PORT}/livechat/livechat.html`);
-});
+// เตรียม DB ให้เสร็จก่อน แล้วค่อยเปิด server
+initDatabase()
+    .then(() => {
+        console.log(`Database "${DB_NAME}" พร้อมใช้งาน`);
+        server.listen(PORT, () => {
+            console.log(`Okaeri Master! running at http://localhost:${PORT}/`);
+        });
+    })
+    .catch(err => {
+        console.error("เชื่อมต่อ/สร้าง database ไม่สำเร็จ:", err.message);
+        console.error("-> เช็คว่าเปิด MySQL ใน XAMPP แล้ว (ปุ่ม Start ต้องขึ้นเขียว)");
+        process.exit(1);
+    });
