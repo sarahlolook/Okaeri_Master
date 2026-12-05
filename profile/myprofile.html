@@ -8,6 +8,8 @@
         <link rel="stylesheet" href="../css/seemore.css">
         <link rel="stylesheet" href="../css/popup.css">
         <link rel="stylesheet" href="../css/stickers.css">
+
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     </head>
     <body>
         <div class="navbar">
@@ -25,6 +27,7 @@
         <div class="phone_navbar_top">
             <a class="header_text no_link_style" href="../feed/feed.html">Okaeri Master</a>
             <button class="right roleSwitch">Maid</button>
+            <a class="right fas fa-sign-out-alt" href="../index.html" onclick="return confirm('Confirm log out?');"></a>
         </div>
         <div class="phone_navbar_btm">
             <a href="../profile/myprofile.html">Profile</a>
@@ -38,7 +41,7 @@
                     <!-- popup card -->
                     <div class="popup_bg" id="popup">
                         <div class="popup_card">
-                            <button class="popup_close">&times;</button>
+                            <button class="popup_close"><i class='fas fa-times'></i></button>
                             <div id="popup_content"></div>
                         </div>
                     </div>
@@ -47,7 +50,7 @@
                         <h1 class="header_text_cen">Create Post</h1>
                         <div class="feed_container">
                             <div class="card_white">
-                                <span id="post-username" class="js-username"></span><br>
+                                <span id="post-username" class="post-username js-username"></span><br>
                                 Topic
                                 <textarea id="create-topic"></textarea><br>
                                 Description
@@ -68,7 +71,7 @@
                     <h1 class="header_text_cen">Profile</h1>
                     <img src="../images/maid.png" class="img_max js-role-img"
                         alt="preview">
-                    <div class="js-username">Username</div>
+                    <div class="profile-username js-username">Username</div>
                     <div class="role-selection">
                         Role
 						<label class="role-option">

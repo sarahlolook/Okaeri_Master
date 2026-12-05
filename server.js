@@ -503,7 +503,7 @@ function removeFromQueue(socketId) {
 
 // ข้อมูลโปรไฟล์ที่ส่งให้อีกฝ่ายดู (ไม่ส่ง socket id)
 function publicProfile(user) {
-    return { name: user.name, role: user.role, avatar: user.avatar };
+    return { name: user.name, role: user.role, avatar: user.avatar, favCup: user.favCup, interests: user.interests };
 }
 
 // ออกจากห้องและแจ้งอีกฝ่าย
@@ -534,10 +534,14 @@ io.on("connection", socket => {
         const role = data && data.role === "Maid" ? "Maid" : "Master";
         const name = String((data && data.name) || "Guest").slice(0, 30);
         const avatar = role === "Maid" ? "../images/maid.png" : "../images/master.png";
+        const favCup = String((data && data.favCup) || "").slice(0, 20);
+        const interests = (Array.isArray(data && data.interests) ? data.interests : [])
+            .map(i => String(i).slice(0, 30))
+            .slice(0, 20);
 
         leaveRoom(socket);
         removeFromQueue(socket.id);
-        users[socket.id] = { name, role, avatar, roomId: null, partnerId: null };
+        users[socket.id] = { name, role, avatar, favCup, interests, roomId: null, partnerId: null };
 
         // มีคนโรลตรงข้ามรออยู่ไหม
         const queue = waiting[oppositeRole(role)];

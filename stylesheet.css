@@ -170,6 +170,14 @@ textarea{
     background: white;
     border-radius: 30px;
 }
+hr {
+    border: none;
+    border-top: 3px dashed black;
+}
+.card hr {
+    border: none;
+    border-top: 3px dashed palevioletred;
+}
 #edit-topic {
     font-size: larger;
 }
@@ -222,6 +230,7 @@ label input {
 /* profile card */
 .pfp_card {
     display: flex;
+    flex-wrap: wrap;
     flex-direction: column;
     align-items: center;
     text-align: center;
@@ -271,6 +280,9 @@ a:active {
     background-color: rgb(255, 151, 168);
     border: 3px solid palevioletred;
     color: white;
+}
+.page_content a {
+    font-size: larger;
 }
 
 a.no_link_style {
@@ -374,6 +386,17 @@ button.no_link_style:hover, button.no_link_style:active {
 #myfeed {
     scroll-margin-top: 110px;
 }
+.profile-username {
+    color: black;
+    font-size: larger;
+    font-weight: bold;
+    text-align: center;
+}
+.post-username {
+    display: block;
+    color: rgb(255, 151, 168);
+    text-align: right;
+}
 .heart_button {
     padding-top: 0;
     font-size: clamp(1.5rem, 2vw, 4rem);
@@ -441,7 +464,9 @@ button.no_link_style:hover, button.no_link_style:active {
         left: 0;
     }
     .phone_navbar_top a.right {
-        margin-left: auto;
+        display: flex;
+        align-items: center;     /* vertical center */
+        justify-content: center; /* horizontal center */
     }
     .phone_navbar_btm {
         display: flex;
@@ -449,6 +474,9 @@ button.no_link_style:hover, button.no_link_style:active {
         bottom: 0;
         left: 0;
         justify-content: center;
+    }
+    .fa-sign-out-alt {
+        font-size: larger;
     }
     .card, .card_white_main, .card_white {
         padding: 12px;
@@ -459,14 +487,18 @@ button.no_link_style:hover, button.no_link_style:active {
     }
     .pfp_card {
         flex-direction: row;
+        flex-wrap: wrap;
         align-items: center;
         text-align: left;
         gap: 15px;
     }
     .pfp_info {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         gap: 8px;
+    }
+    .pfp_card a {
+        display: inline-block;
     }
     img.pfp_img {
         width: 100px;

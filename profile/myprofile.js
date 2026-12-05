@@ -13,7 +13,7 @@ function renderMyFeed(posts) {
                 <a href="editfeed.html?id=${post.id}">Edit</a>
                 <button type="button" class="delete-post-btn" data-id="${post.id}">Delete</button><br>
 
-                <span>${post.username}</span>
+                <span class="profile-username">${post.username}</span>
                 <small>${formatPostTime(post.created_at)}</small><br>
 
                 <h2>${post.topic}</h2>

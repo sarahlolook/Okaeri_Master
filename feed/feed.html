@@ -6,6 +6,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="../stylesheet.css">
         <link rel="stylesheet" href="../css/seemore.css">
+
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     </head>
     <body>
         <div class="navbar">
@@ -23,6 +25,7 @@
         <div class="phone_navbar_top">
             <a class="header_text no_link_style" href="../feed/feed.html">Okaeri Master</a>
             <button class="right roleSwitch">Maid</button>
+            <a class="right fas fa-sign-out-alt" href="../index.html" onclick="return confirm('Confirm log out?');"></a>
         </div>
         <div class="phone_navbar_btm">
             <a href="../profile/myprofile.html">Profile</a>
@@ -36,12 +39,12 @@
                     <img src="../images/maid.png" class="pfp_img js-role-img"
                         alt="preview">
                     <div class="pfp_info">
-                        <span class="js-username">Username</span>
+                        <span class="profile-username js-username">Username</span>
                         <label class="role-option">
 							<input type="radio" name="role" value="maid" checked disabled><span class="js-role">Maid</span>
-						</label><br>
-                        <a href="../profile/myprofile.html">My Profile</a>
-                    </div>
+						</label>
+                    </div> <br>
+                    <a href="../profile/myprofile.html">My Profile</a>
                 </div>
                 <hr>
                 <div>

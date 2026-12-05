@@ -113,14 +113,27 @@ img.viewpfp_img_max{
     text-align: left;
     width: 100%;
     height: auto;
-    margin-bottom: 10px;
+    padding: 10px 0;
+    margin-left: 5px;
+    margin-bottom: 30px;
     border-radius: 50px;
+
+    color: black;
+    font-weight: bold;
+    background: transparent;
+    border: 3px solid transparent;
+    text-shadow: 2px 0 white, 0 1px white, -1px 0 white, 0 -1px white;
 }
+button.gametab_btn:hover, button.gametab_btn:active {
+    color: brown;
+    background-color: lightgoldenrodyellow;
+    border: 3px solid pink;
+}
+
 img.gametab_img {
     display: flex;
     width: 100%;
-    max-width: 80px;
-    border-radius: 50px;
+    max-width: 90px;
     object-fit: cover;
     padding: 0;
 }
