@@ -124,6 +124,9 @@ img.img_max {
     width:100%;
     border:5px solid lavender;
     overflow:auto; 
+
+    scrollbar-width: thin;
+    scrollbar-color: rgb(210, 210, 255) aliceblue;
 }
 
 .card_white {
