@@ -51,14 +51,15 @@
                         <div class="feed_container">
                             <div class="card_white">
                                 <span id="post-username" class="post-username js-username"></span><br>
-                                Topic
+                                <div class="card_white_heading">Topic</div>
                                 <textarea id="create-topic"></textarea><br>
-                                Description
+                                <div class="card_white_heading">Description</div>
                                 <textarea id="create-content"></textarea><br>
-                                Image
-                                <input type="file" id="create-image-file" accept="image/*" style="display:none">
-                                <button type="button" id="create-image" alt="Post image" class="img_max">Add Image</button>
-                                <img id="create-image-preview" class="img_max" style="display:none">
+                                <div class="card_white_heading">Image
+                                    <input type="file" id="create-image-file" accept="image/*" style="display:none">
+                                    <button type="button" id="create-image" alt="Post image" class="img_max">Add Image</button>
+                                    <img id="create-image-preview" class="img_max" style="display:none">
+                                </div>
                                 <br><br>
                         
                                 <button type="button" id="save-btn">Save</button>
@@ -73,18 +74,16 @@
                         alt="preview">
                     <div class="profile-username js-username">Username</div>
                     <div class="role-selection">
-                        Role
+                        <div class="card_heading">Role</div>
 						<label class="role-option">
 							<input type="radio" name="role" value="maid" checked disabled><span class="js-role">Maid</span>
 						</label>
 					</div>
                     <div class="cup-selection">
-                        Fav Cup
-                        <label>
-							<input type="radio" name="cup" value="cup1">Cup1
-						</label> <br>
+                        <div class="card_heading">Drinks</div>
+                        <div id="profile-cups"></div>
                     </div> <hr>
-                    Interest
+                    <div class="card_heading">Interests</div>
                     <div class="interest-selection" id="profile-interests">
                     </div>
                     <br> <br>

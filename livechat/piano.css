@@ -15,21 +15,24 @@
 }
 .white_key:active, .white_key.pressed {
     background-color: lavender;
-    border:5px solid rosybrown;
+    border:5px solid rgb(210, 210, 255);
 }
 .black_key {
     text-align:center;
     top: 0;
     z-index: 2;
-    background-color: plum;
+    background-image: url("images/pink_bg.png");
+    background-repeat: repeat;
+    background-size: 1000px;
+    background-attachment: fixed;
     width: 10%;
     min-height: 300px;
     border-radius: 0 0 20px 20px;
-    border:5px solid slateblue;
+    border:5px solid royalblue;
     position: absolute;
 }
 .black_key:active, .black_key.pressed {
-    background-color: cornflowerblue;
+    background-color: royalblue;
     border:5px solid slateblue;
 }
 .black_key:nth-child(2) {
