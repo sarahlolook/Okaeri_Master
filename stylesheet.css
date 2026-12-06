@@ -103,6 +103,10 @@ img.img_max {
     max-width: 350px;
     min-width: 200px;
 }
+img.live_img_max {
+    max-width: 350px;
+    min-width: 200px;
+}
 .side img, .main img {
     object-fit:cover;
 }
@@ -564,5 +568,9 @@ button.no_link_style:hover, button.no_link_style:active {
         padding: 0;
         margin: 0;
         height: auto;
+    }
+    img.live_img_max {
+        max-width: 190px;
+        min-width: 150px;
     }
   }
