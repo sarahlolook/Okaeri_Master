@@ -33,7 +33,11 @@ editProfileForm.addEventListener("submit", async (e) => {
         const res = await fetch("/api/profile", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ display_name: newName, role: selectedRole })
+            body: JSON.stringify({
+                display_name: newName,
+                role: selectedRole,
+                favCup: getSelectedCups()
+            })
         });
         const data = await res.json();
 
@@ -73,6 +77,29 @@ roleOptions.forEach(role => {
     });
 
 });
+// Get all Drinks buttons
+let selectedCups = [];
+let savedCups = [];
+
+const cupOptions = document.querySelectorAll('input[name="cup"]');
+
+// Maximum 3 cups
+cupOptions.forEach(cup => {
+    cup.addEventListener("change", function() {
+
+        const checkedCups = document.querySelectorAll('input[name="cup"]:checked');
+
+        if (checkedCups.length > 3) {
+            this.checked = false;
+            alert("You can select a maximum of 3 cups!");
+        }
+
+    });
+});
+function getSelectedCups() {
+    return [...document.querySelectorAll('input[name="cup"]:checked')]
+        .map(cup => cup.value);
+}
 
 
 const available = [

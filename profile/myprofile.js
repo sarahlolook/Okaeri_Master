@@ -25,8 +25,10 @@ function renderMyFeed(posts) {
 
                 ${post.image ? `<div class="feed_side"><img src="${post.image}" class="pfp_img" alt="preview"></div>` : ""}
 
-                <button class="heart_button" data-id="${post.id}">&#9825;</button>
-                <a href="../feed/viewfeed.html?id=${post.id}">Comment</a>
+                <div class="feed_main">
+                    <button class="heart_button" data-id="${post.id}">&#9825;</button>
+                    <a href="../feed/viewfeed.html?id=${post.id}">Comment</a>
+                </div>
             </div>
         `;
     });
@@ -157,6 +159,31 @@ async function savePost() {
         alert("เชื่อมต่อ server ไม่ได้");
     }
 }
+
+// ===== My Profile: Drinks (ดึงจาก DB ของบัญชีที่ login อยู่) =====
+const profileCups = document.getElementById("profile-cups");
+
+(async () => {
+    try {
+        const res = await fetch("/api/me");
+        if (!res.ok) return;
+
+        const me = await res.json();
+        const cups = me.favCup || [];
+
+        profileCups.innerHTML = "";
+
+        cups.forEach(cup => {
+            const label = document.createElement("label");
+            label.className = "cup-option";
+            label.textContent = cup;
+            profileCups.appendChild(label);
+        });
+
+    } catch (err) {
+        console.error(err);
+    }
+})();
 
 // ===== My Profile: Interests (ดึงจาก DB ของบัญชีที่ login อยู่) =====
 const profileInterests = document.getElementById("profile-interests");

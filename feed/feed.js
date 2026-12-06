@@ -16,8 +16,8 @@ async function loadFeed() {
             feedContainer.innerHTML += `
                 <div class="card_white" data-post-id="${post.id}">
 
-                    <span>${post.username}</span>
-                    <small>${formatPostTime(post.created_at)}</small><br>
+                    <span class="post-username">${post.username}</span>
+                    <small class="post-date">${formatPostTime(post.created_at)}</small>
 
                     <h2>${post.topic}</h2>
 
@@ -29,10 +29,11 @@ async function loadFeed() {
                         </a>
                     </div>
 
-                    ${post.image ? `<div class="feed_side"><img src="${post.image}" class="pfp_img" alt="preview"></div>` : ""}
-                    <button class="heart_button" data-id="${post.id}">&#9825;</button>
-
-                    <a href="viewfeed.html?id=${post.id}">Comment</a>
+                    ${post.image ? `<div class="feed_side"><img src="${post.image}" class="preview_img" alt="preview"></div>` : ""}
+                    <div class="feed_main">
+                        <button class="heart_button" data-id="${post.id}">&#9825;</button>
+                        <a href="../feed/viewfeed.html?id=${post.id}">Comment</a>
+                    </div>
 
                 </div>
             `;

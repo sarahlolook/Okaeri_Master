@@ -202,20 +202,25 @@ app.post("/api/profile", async (req, res) => {
     const display_name = String((req.body && req.body.display_name) || "").trim();
     if (!display_name) return res.status(400).json({ error: "กรุณากรอกชื่อ" });
 
-    // role: "master" หรือ "maid" เท่านั้น ถ้าไม่ส่งมาให้ใช้ค่าเดิม
     let role = String((req.body && req.body.role) || req.session.user.role || "master").toLowerCase();
     if (role !== "master" && role !== "maid") return res.status(400).json({ error: "Role ไม่ถูกต้อง" });
+
+    const favCup = Array.isArray(req.body.favCup)
+        ? req.body.favCup.map(x => String(x)).slice(0, 3)
+        : [];
 
     try {
         if (!req.session.user.guest) {
             await db.query(
-                "UPDATE users SET display_name = ?, role = ? WHERE id = ?",
-                [display_name, role, req.session.user.id]
+                "UPDATE users SET display_name = ?, role = ?, fav_cup = ? WHERE id = ?",
+                [display_name, role, JSON.stringify(favCup), req.session.user.id]
             );
         }
-        // guest ก็แก้ได้ แต่เก็บแค่ใน session ไม่เขียน DB
+
         req.session.user.display_name = display_name;
         req.session.user.role = role;
+        req.session.user.favCup = favCup;
+
         res.json({ ok: true, user: req.session.user });
     } catch (err) {
         console.error(err);
