@@ -173,10 +173,22 @@ const profileCups = document.getElementById("profile-cups");
 
         profileCups.innerHTML = "";
 
+        // value ของ checkbox -> รูปแก้ว (ตรงกับ editprofile.html)
+        const cupImages = {
+            cup1: "../images/drinks/drink_icon.png",
+            cup2: "../images/drinks/drink2_icon.png",
+            cup3: "../images/drinks/drink3_icon.png"
+        };
+
         cups.forEach(cup => {
+            if (!cupImages[cup]) return;
             const label = document.createElement("label");
             label.className = "cup-option";
-            label.textContent = cup;
+            const img = document.createElement("img");
+            img.src = cupImages[cup];
+            img.className = "cup_icon";
+            img.alt = cup;
+            label.appendChild(img);
             profileCups.appendChild(label);
         });
 

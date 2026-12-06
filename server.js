@@ -88,7 +88,9 @@ async function initDatabase() {
             username VARCHAR(50) NOT NULL,
             content VARCHAR(500) NOT NULL,
             created_at TIMESTAMPTZ DEFAULT now()
-        )`
+        )`,
+        // คอลัมน์ Drinks ที่เลือกใน Edit Profile (เก็บเป็น JSON เช่น ["cup1","cup3"])
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS fav_cup TEXT NULL`
     ];
     for (const sql of statements) {
         await pool.query(sql);
@@ -155,6 +157,14 @@ app.post("/api/register", async (req, res) => {
 });
 
 // ----- API: ล็อกอิน -----
+// Drinks ที่เลือกได้ (ตรงกับ value ของ checkbox ใน editprofile.html)
+const CUP_VALUES = ["cup1", "cup2", "cup3"];
+function parseCups(raw) {
+    let list = [];
+    try { list = Array.isArray(raw) ? raw : JSON.parse(raw || "[]"); } catch (e) { list = []; }
+    return list.map(String).filter(c => CUP_VALUES.includes(c)).slice(0, 3);
+}
+
 app.post("/api/login", async (req, res) => {
     try {
         const { username, password } = req.body;
@@ -172,7 +182,8 @@ app.post("/api/login", async (req, res) => {
             id: user.id,
             username: user.username,
             display_name: user.display_name || user.username,
-            role: user.role
+            role: user.role,
+            favCup: parseCups(user.fav_cup)
         };
         res.json({ ok: true, user: req.session.user });
     } catch (err) {
@@ -205,9 +216,7 @@ app.post("/api/profile", async (req, res) => {
     let role = String((req.body && req.body.role) || req.session.user.role || "master").toLowerCase();
     if (role !== "master" && role !== "maid") return res.status(400).json({ error: "Role ไม่ถูกต้อง" });
 
-    const favCup = Array.isArray(req.body.favCup)
-        ? req.body.favCup.map(x => String(x)).slice(0, 3)
-        : [];
+    const favCup = parseCups(req.body && req.body.favCup);
 
     try {
         if (!req.session.user.guest) {
@@ -559,7 +568,7 @@ io.on("connection", socket => {
         const role = data && data.role === "Maid" ? "Maid" : "Master";
         const name = String((data && data.name) || "Guest").slice(0, 30);
         const avatar = role === "Maid" ? "../images/maid.png" : "../images/master.png";
-        const favCup = String((data && data.favCup) || "").slice(0, 20);
+        const favCup = parseCups(data && data.favCup);
         const interests = (Array.isArray(data && data.interests) ? data.interests : [])
             .map(i => String(i).slice(0, 30))
             .slice(0, 20);

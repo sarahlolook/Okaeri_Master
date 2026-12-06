@@ -44,11 +44,11 @@ const messagesBox = document.getElementById("chat_messages");
 // โรล: ใช้ค่าจากปุ่ม Switch-Role ด้านบน (localStorage "userRole")
 let myLoginName = "Guest"; // ค่าตั้งต้น ระหว่างรอ fetch /api/me
 let myInterests = [];      // จาก /api/interests (ส่งให้อีกฝ่ายเห็นในโปรไฟล์)
+let myCups = [];           // Drinks จาก /api/me
 function getMyProfile() {
     const role = localStorage.getItem("userRole") === "Maid" ? "Maid" : "Master";
-    // Fav Cup: ตอนนี้หน้าโปรไฟล์ยังไม่ได้บันทึกค่า ใช้ localStorage "favCup" ถ้ามี ไม่งั้นเป็น Cup1
-    const favCup = localStorage.getItem("favCup") || "Cup1";
-    return { name: myLoginName, role, favCup, interests: myInterests };
+    // Drinks: จาก Edit Profile (session ของบัญชี) เช่น ["cup1","cup3"]
+    return { name: myLoginName, role, favCup: myCups, interests: myInterests };
 }
 
 // ดึง Interest ของบัญชีไว้ส่งตอนหาคู่
@@ -70,6 +70,7 @@ function showMyInfo() {
     const me = await window.okaeriGetMe();
     if (me) {
         myLoginName = me.display_name || me.username;
+        myCups = me.favCup || [];
         showMyInfo();
     }
 })();
@@ -154,13 +155,11 @@ function fillProfileTemplate(template, p) {
             </label>
         </div>
         <div class="cup-selection">
-            Fav Cup
-            <label>
-                <input type="radio" name="partner_cup" checked disabled><span class="pfp_cup"></span>
-            </label>
+            <div class="card_heading">Drinks</div>
+            <div class="pfp_cups"></div>
         </div>
         <hr>
-        Interest
+        <div class="card_heading">Interests</div>
         <div class="interest-selection pfp_interests"></div>
     `;
     // ใส่ข้อมูลด้วย textContent กันการแทรกโค้ด HTML
@@ -169,7 +168,25 @@ function fillProfileTemplate(template, p) {
     img.alt = p.name;
     template.querySelector(".profile-username").textContent = p.name;
     template.querySelector(".pfp_role").textContent = roleLabelOf(p.role);
-    template.querySelector(".pfp_cup").textContent = p.favCup || "-";
+    // Drinks: แสดงเป็นรูปแก้วเหมือนหน้า Profile
+    const cupImages = {
+        cup1: "../images/drinks/drink_icon.png",
+        cup2: "../images/drinks/drink2_icon.png",
+        cup3: "../images/drinks/drink3_icon.png"
+    };
+    const cupBox = template.querySelector(".pfp_cups");
+    (p.favCup || []).forEach(cup => {
+        if (!cupImages[cup]) return;
+        const label = document.createElement("label");
+        label.className = "cup-option";
+        const cupImg = document.createElement("img");
+        cupImg.src = cupImages[cup];
+        cupImg.className = "cup_icon";
+        cupImg.alt = cup;
+        label.appendChild(cupImg);
+        cupBox.appendChild(label);
+    });
+    if (!p.favCup || p.favCup.length === 0) cupBox.textContent = "-";
 
     const box = template.querySelector(".pfp_interests");
     (p.interests || []).forEach(interest => {

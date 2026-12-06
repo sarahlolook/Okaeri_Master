@@ -14,6 +14,12 @@ const editProfileForm = document.getElementById("editProfileForm");
         current.checked = true;
         rolePreview.src = current.value === "maid" ? "../images/maid.png" : "../images/master.png";
     }
+
+    // ติ๊ก Drinks ที่เคยเลือกไว้
+    (me.favCup || []).forEach(value => {
+        const box = document.querySelector(`input[name="cup"][value="${value}"]`);
+        if (box) box.checked = true;
+    });
 })();
 
 // กด Confirm -> บันทึกชื่อใหม่ (display_name) ไป server, ไม่เปลี่ยน username ที่ใช้ login
