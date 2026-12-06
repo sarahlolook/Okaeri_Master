@@ -39,6 +39,9 @@
     background-attachment: fixed;
     border: 5px solid palevioletred;
 }
+.details_container {
+    overflow-y: none;
+}
 
 #popup_pfp,
 #popup_game,
@@ -154,6 +157,14 @@ img.gametab_img {
         background-size: 1000px;
         background-attachment: fixed;
         border: 5px solid palevioletred;
+        height: auto;
+    }
+    .details_container {
+        height: 150px;
+        overflow-y: scroll;
+
+        scrollbar-width: thin;
+        scrollbar-color: rgb(255, 151, 168) pink;
     }
 
     .viewpfp_card {

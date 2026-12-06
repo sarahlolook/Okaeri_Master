@@ -146,21 +146,23 @@ function roleLabelOf(role) {
 function fillProfileTemplate(template, p) {
     template.innerHTML = `
         <h1 class="header_text_cen">Profile</h1>
-        <img class="img_max" alt="">
+        <img class="live_img_max" alt="">
         <div class="profile-username"></div>
         <div class="role-selection">
-            Role
+            <div class="card_heading">Role</div>
             <label class="role-option">
                 <input type="radio" name="partner_role" checked disabled><span class="pfp_role"></span>
             </label>
         </div>
-        <div class="cup-selection">
-            <div class="card_heading">Drinks</div>
-            <div class="pfp_cups"></div>
+        <div class="details_container">
+            <div class="cup-selection">
+                <div class="card_heading">Drinks</div>
+                <div class="pfp_cups"></div>
+            </div> <hr>
+
+            <div class="card_heading">Interests</div>
+            <div class="interest-selection pfp_interests"></div>
         </div>
-        <hr>
-        <div class="card_heading">Interests</div>
-        <div class="interest-selection pfp_interests"></div>
     `;
     // ใส่ข้อมูลด้วย textContent กันการแทรกโค้ด HTML
     const img = template.querySelector("img");
