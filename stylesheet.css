@@ -686,9 +686,11 @@ img.home_img {
   }
 
 /* navbar: จัดให้อยู่แนวเดียวกันทุกขนาดจอ/ทุกระดับ zoom */
-.navbar {
-    display: flex;
-    align-items: center;
+@media screen and (min-width: 62.01rem) {
+    .navbar {
+        display: flex;
+        align-items: center;
+    }
 }
 .navbar a,
 .navbar button.right {
