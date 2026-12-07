@@ -619,21 +619,26 @@ img.home_img {
 @media screen and (max-width: 62rem) {
     .page_content {
         padding-top: 80px;
+        padding-bottom: 80px;
     }
     .side, .main, .navbar, .footer, .live_main{   
       width: 100%;
       padding: 0;
     }
-    .main, .live_main{   
+    .main {
         width: 100%;
-        padding-bottom: 80px;
+        padding-bottom: 80px; 
+    }
+    .live_main {
+        width: 100%;
+        padding-bottom: 0;
     }
     .live_side, .navbar {
         display: none;
     }
     .feed_container {
         height: auto;
-        padding-bottom: 80px;
+        padding-bottom: 0;
     }
     .feed_main {
         width: 60%;
@@ -643,9 +648,15 @@ img.home_img {
     }
     .phone_navbar_top {
         display: flex;
+        align-items: center;
         position: fixed;
         top: 0;
         left: 0;
+    }
+    .phone_navbar_top .header_text {
+        white-space: nowrap;
+        font-size: clamp(1.4rem, 6vw, 2rem);   /* a bit smaller on narrow phones */
+        padding-right: 8px;
     }
     .phone_navbar_top:has(.roleSwitch) button.right {
         margin-left: auto;

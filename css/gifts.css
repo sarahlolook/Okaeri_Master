@@ -23,6 +23,21 @@
     border-radius: 50%;
     background-color: lavenderblush;
 }
+#profile-gifts,
+.pfp_gifts {
+    max-height: 90px;
+    overflow-y: auto; 
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: palevioletred transparent;
+}
+#profile-gifts .gift-total,
+.pfp_gifts .gift-total {
+    position: sticky;
+    bottom: 0;
+    background: rgb(255, 215, 222);
+    padding: 2px 0;
+}
 .gift-total {
     font-size: 0.8em;
     color: palevioletred;

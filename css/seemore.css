@@ -6,6 +6,7 @@
 
 a.seemore {
     color: hotpink;
+    font-size: smaller;
     text-decoration: none;
     background: transparent;
     border: 3px solid transparent !important;
