@@ -611,11 +611,6 @@ img.home_img {
 
 
 /* on phone */
-@media screen and (max-width: 100rem) {
-    .feed_container {
-        /* max-height:30rem; */
-    }
-}
 @media screen and (max-width: 62rem) {
     .page_content {
         padding-top: 80px;
