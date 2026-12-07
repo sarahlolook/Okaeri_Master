@@ -2,9 +2,7 @@
 // ข้อ 6: สุ่มจับคู่ผู้ใช้คนละโรล + ดูโปรไฟล์อีกฝ่าย
 // ข้อ 7: คุยกันได้ (ข้อความ + สติกเกอร์)
 // ข้อ 8: กดลิงก์ไปหน้าอื่นระหว่างคุย -> ถามก่อนว่าจะออกจากบทสนทนาไหม
-//
-// ตอนนี้ยังไม่มีระบบล็อกอิน: ชื่อจาก localStorage "username" (หรือ Guest ชั่วคราว) + โรลจากปุ่ม Switch-Role
-// พอทำล็อกอินเสร็จ ให้เปลี่ยน getMyProfile() ไปดึงจาก session แทน
+// ต้องโหลดก่อนไฟล์นี้: auth.js, popup.js, stickers.js, gift_catalog.js, piano.js
 
 const socket = io();
 
@@ -40,40 +38,25 @@ const statusText = document.getElementById("chat_status");
 const leaveBtn = document.getElementById("chat_leave");
 const nextBtn = document.getElementById("chat_next");
 const messagesBox = document.getElementById("chat_messages");
-// ชื่อ: มาจากบัญชีที่ login อยู่ (display_name ที่ตั้งใน Edit Profile) ดึงมาครั้งเดียวตอนเปิดหน้าแล้ว cache ไว้
-// โรล: ใช้ค่าจากปุ่ม Switch-Role ด้านบน (localStorage "userRole")
-let myLoginName = "Guest"; // ค่าตั้งต้น ระหว่างรอ fetch /api/me
-let myInterests = [];      // จาก /api/interests (ส่งให้อีกฝ่ายเห็นในโปรไฟล์)
-let myCups = [];           // Drinks จาก /api/me
+// ข้อมูลของเราที่ส่งให้อีกฝ่ายเห็น: ชื่อ + Drinks จากบัญชี, Interest จาก /api/interests, โรลจากปุ่มสลับ Role
+let myLoginName = "Guest", myCups = [], myInterests = [];
 function getMyProfile() {
     const role = localStorage.getItem("userRole") === "Maid" ? "Maid" : "Master";
-    // Drinks: จาก Edit Profile (session ของบัญชี) เช่น ["cup1","cup3"]
     return { name: myLoginName, role, favCup: myCups, interests: myInterests };
 }
 
-// ดึง Interest ของบัญชีไว้ส่งตอนหาคู่
-(async () => {
-    try {
-        const res = await fetch("/api/interests");
-        if (res.ok) myInterests = await res.json();
-    } catch (e) { /* ไม่มี interest ก็แชทได้ */ }
-})();
-
 function showMyInfo() {
     const me = getMyProfile();
-    const roleLabel = me.role === "Maid" ? "Maid" : "Master";
-    document.getElementById("chat_me").textContent = `คุณจะเข้าแชทในชื่อ ${me.name} (${roleLabel})`;
+    document.getElementById("chat_me").textContent = `คุณจะเข้าแชทในชื่อ ${me.name} (${me.role})`;
 }
 
-// ดึงชื่อจาก session (auth.js ต้องโหลดมาก่อนหน้านี้ใน livechat.html)
-(async () => {
-    const me = await window.okaeriGetMe();
-    if (me) {
-        myLoginName = me.display_name || me.username;
-        myCups = me.favCup || [];
-        showMyInfo();
-    }
-})();
+okaeriGetMe().then(me => {
+    if (!me) return;
+    myLoginName = me.display_name || me.username;
+    myCups = me.favCup || [];
+    showMyInfo();
+});
+fetch("/api/interests").then(res => res.ok && res.json()).then(list => { myInterests = list || []; }).catch(() => {});
 
 showMyInfo();
 
@@ -174,36 +157,10 @@ function fillProfileTemplate(template, p) {
     img.alt = p.name;
     template.querySelector(".profile-username").textContent = p.name;
     template.querySelector(".pfp_role").textContent = roleLabelOf(p.role);
-    // Drinks: แสดงเป็นรูปแก้วเหมือนหน้า Profile
-    const cupImages = {
-        cup1: "../images/drinks/drink_icon.png",
-        cup2: "../images/drinks/drink2_icon.png",
-        cup3: "../images/drinks/drink3_icon.png"
-    };
-    const cupBox = template.querySelector(".pfp_cups");
-    (p.favCup || []).forEach(cup => {
-        if (!cupImages[cup]) return;
-        const label = document.createElement("label");
-        label.className = "cup-option";
-        const cupImg = document.createElement("img");
-        cupImg.src = cupImages[cup];
-        cupImg.className = "cup_icon";
-        cupImg.alt = cup;
-        label.appendChild(cupImg);
-        cupBox.appendChild(label);
-    });
-    if (!p.favCup || p.favCup.length === 0) cupBox.textContent = "-";
-
-    const box = template.querySelector(".pfp_interests");
-    (p.interests || []).forEach(interest => {
-        const span = document.createElement("span");
-        span.className = "interest-option";
-        span.textContent = interest;
-        box.appendChild(span);
-    });
-    if (!p.interests || p.interests.length === 0) box.textContent = "-";
-
-    renderGiftSummary(template.querySelector(".pfp_gifts"), p.gifts);   // จาก js/gift_catalog.js
+    // ตัวช่วยจาก js/gift_catalog.js
+    renderCups(template.querySelector(".pfp_cups"), p.favCup, "-");
+    renderTags(template.querySelector(".pfp_interests"), p.interests, "-");
+    renderGiftSummary(template.querySelector(".pfp_gifts"), p.gifts);
 }
 
 // การ์ดมุมซ้ายบน (ปุ่ม View Profile) = โปรไฟล์ของคู่สนทนา
@@ -294,21 +251,12 @@ msgInput.addEventListener("keydown", e => {
     if (e.key === "Enter") sendMessage();
 });
 
-// stickers.js / popup.js เรียกฟังก์ชันนี้ตอนกดสติกเกอร์
-function sendSticker(stickerId) {
-    if (state !== "chatting") return;
-    socket.emit("sticker", stickerId);
-    document.getElementById("popup").style.display = "none";
-}
-
-// popup.js คัดลอก HTML ของสติกเกอร์ไปใส่ popup ทำให้ onclick เดิมหายไป
-// จึงใส่ data-id ไว้ แล้วดักคลิกจากกล่อง popup แทน
-document.querySelectorAll("#sticker_list .sticker_img").forEach((img, i) => {
-    img.dataset.id = stickers[i].id;
-});
+// กดสติกเกอร์ในหน้าต่าง popup (รูปมี data-id จาก stickers.js)
 document.getElementById("popup").addEventListener("click", e => {
     const img = e.target.closest(".sticker_img");
-    if (img && img.dataset.id) sendSticker(Number(img.dataset.id));
+    if (!img || !img.dataset.id || state !== "chatting") return;
+    socket.emit("sticker", Number(img.dataset.id));
+    document.getElementById("popup").style.display = "none";
 });
 
 // ---------- รับข้อมูลจากเซิร์ฟเวอร์ ----------
@@ -414,12 +362,7 @@ socket.on("piano_note", data => {
     }
 });
 
-// ---------- Serve: ส่งของขวัญให้อีกฝ่าย ----------
-// ใช้ gifts จาก serve_tea.js ของเพื่อน
-// popup.js คัดลอก HTML ไปแสดง ทำให้ click เดิมของปุ่มหายไป จึงใส่ data-gift-id ไว้แล้วดักคลิกจาก popup แทน
-document.querySelectorAll("#gift_list .gift_button").forEach((btn, i) => {
-    btn.dataset.giftId = gifts[i].id;
-});
+// ---------- Serve: ส่งของขวัญให้อีกฝ่าย (ปุ่มมี data-gift-id จาก serve_tea.js, ข้อมูลจาก GIFT_CATALOG) ----------
 
 // หน้าต่าง "ได้รับของขวัญ" (template ซ่อนไว้ ให้ popup.js คัดลอกไปแสดง)
 const giftTemplate = document.createElement("div");
@@ -427,10 +370,6 @@ giftTemplate.id = "popup_gift_received";
 giftTemplate.className = "popup_card popup_style";
 giftTemplate.style.display = "none";
 document.getElementById("popup_serve").after(giftTemplate);
-
-function findGift(id) {
-    return gifts.find(g => g.id === id);
-}
 
 document.getElementById("popup").addEventListener("click", e => {
     const btn = e.target.closest("#popup_content .gift_button");

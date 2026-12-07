@@ -1,4 +1,4 @@
-let pianoContainer = document.getElementsByClassName("piano_container");
+const pianoContainer = document.getElementsByClassName("piano_container");
 const notes = ["C5.ogg", "C5sh.ogg", "D5.ogg", "D5sh.ogg", "E5.ogg", "F5.ogg", "F5sh.ogg",  
 "G5.ogg", "G5sh.ogg", "A5.ogg", "A5sh.ogg", "B5.ogg", "C6.ogg"];
 const base = "../audio/piano_keys/";
@@ -17,8 +17,7 @@ const keyboardNotes = {
     u: 11, // B5
     i: 12, // C6
 
-    // Thai keyboard
-    // Thai
+    // แป้นภาษาไทย (ตำแหน่งเดียวกัน)
     "ๆ": 0, "๐": 0,
     "๑": 1, "/": 1,
     "ไ": 2, '"': 2,
@@ -34,23 +33,13 @@ const keyboardNotes = {
     "ณ": 12, "ร": 12
 };
 
-window.onload = () => {
-    //total: 13 keys (white=8, black=5)
-    for(let index= 1; index <= 13; index++) {
-        let div = document.createElement("button");
-
-        const noteIndex = index - 1;
-        const black_note = notes[index - 1].includes("sh");
-        div.classList.add("key", black_note ? "black_key" : "white_key");
-
-        const number = index <=5 ? "0" + index : index;
-        div.addEventListener("click", () => {
-            new Audio(`${base}${notes[index]}`).play();
-        });
-        console.log(`${base}${notes[noteIndex]}`);
-        pianoContainer[0].appendChild(div);
-    }
-};
+// สร้างคีย์ 13 ตัว (ขาว 8 ดำ 5) ไว้ใน template เปียโน (popup.js คัดลอกไปแสดงตอนเปิด)
+// เสียงตอนคลิก/กดคีย์บอร์ดจัดการด้านล่าง เพราะ click ที่ผูกกับปุ่มใน template จะไม่ติดไปกับสำเนา
+notes.forEach(note => {
+    const key = document.createElement("button");
+    key.classList.add("key", note.includes("sh") ? "black_key" : "white_key");
+    pianoContainer[0].appendChild(key);
+});
 document.addEventListener("click", (event) => {
     const key = event.target.closest(".key");
 

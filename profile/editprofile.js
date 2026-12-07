@@ -1,4 +1,6 @@
+// หน้า Edit Profile: ชื่อที่โชว์ / Role / Drinks (ฟอร์มบน) และ Interests (ส่วนล่าง)
 const rolePreview = document.getElementById("role-preview");
+const rolePic = role => (role === "maid" ? "../images/maid.png" : "../images/master.png");
 const usernameInput = document.getElementById("username");
 const editProfileForm = document.getElementById("editProfileForm");
 
@@ -12,7 +14,7 @@ const editProfileForm = document.getElementById("editProfileForm");
     const current = document.querySelector(`input[name="role"][value="${me.role === "maid" ? "maid" : "master"}"]`);
     if (current) {
         current.checked = true;
-        rolePreview.src = current.value === "maid" ? "../images/maid.png" : "../images/master.png";
+        rolePreview.src = rolePic(current.value);
     }
 
     // ติ๊ก Drinks ที่เคยเลือกไว้
@@ -52,11 +54,6 @@ editProfileForm.addEventListener("submit", async (e) => {
             return;
         }
 
-        // ให้ปุ่มสลับ Role บน navbar (roleswitch.js) ตรงกับ Role ใหม่ด้วย
-        if (data.user && data.user.role) {
-            localStorage.setItem("userRole", data.user.role === "maid" ? "Maid" : "Master");
-        }
-
         alert("บันทึกโปรไฟล์เรียบร้อย");
         window.location.href = "myprofile.html";
     } catch (err) {
@@ -65,41 +62,18 @@ editProfileForm.addEventListener("submit", async (e) => {
     }
 });
 
-// Get all role radio buttons
-const roleOptions = document.querySelectorAll('input[name="role"]');
-
-roleOptions.forEach(role => {
-
-    role.addEventListener("change", function() {
-
-        if (this.value === "master") {
-            rolePreview.src = "../images/master.png";
-        }
-
-        else if (this.value === "maid") {
-            rolePreview.src = "../images/maid.png";
-        }
-
-    });
-
+// เลือก Role -> เปลี่ยนรูปตัวอย่าง
+document.querySelectorAll('input[name="role"]').forEach(radio => {
+    radio.addEventListener("change", () => { rolePreview.src = rolePic(radio.value); });
 });
-// Get all Drinks buttons
-let selectedCups = [];
-let savedCups = [];
 
-const cupOptions = document.querySelectorAll('input[name="cup"]');
-
-// Maximum 3 cups
-cupOptions.forEach(cup => {
-    cup.addEventListener("change", function() {
-
-        const checkedCups = document.querySelectorAll('input[name="cup"]:checked');
-
-        if (checkedCups.length > 3) {
-            this.checked = false;
+// Drinks เลือกได้สูงสุด 3
+document.querySelectorAll('input[name="cup"]').forEach(cup => {
+    cup.addEventListener("change", () => {
+        if (getSelectedCups().length > 3) {
+            cup.checked = false;
             alert("You can select a maximum of 3 cups!");
         }
-
     });
 });
 function getSelectedCups() {
@@ -121,39 +95,13 @@ let savedSelected = []; // ค่าที่บันทึกไว้ล่�
 const selectedBox = document.getElementById("selected-interests");
 const availableBox = document.getElementById("available-interests");
 
-// แสดง Interest ที่เลือกไว้ (กด × เพื่อเอาออก)
-function showSelected() {
-    selectedBox.innerHTML = "";
-
-    selected.forEach(interest => {
-        selectedBox.innerHTML += `
-            <button type="button" class="interest-tag"
-                data-interest="${interest}">
-                ${interest} ×
-            </button>
-        `;
-    });
-}
-
-// แสดง Available Interests เฉพาะอันที่ยังไม่ได้เลือก (เลือกแล้วจะย้ายขึ้นไปข้างบน)
-function showAvailable() {
-    availableBox.innerHTML = "";
-
-    available
-        .filter(interest => !selected.includes(interest))
-        .forEach(interest => {
-            availableBox.innerHTML += `
-                <label>
-                    <input type="checkbox" value="${interest}">
-                    ${interest}
-                </label>
-            `;
-        });
-}
-
+// ข้างบน = ที่เลือกไว้ (กด × เอาออก), ข้างล่าง = Available เฉพาะที่ยังไม่ได้เลือก
+// escapeHtml (จาก auth.js) กัน Interest ที่พิมพ์เองถูกตีความเป็นโค้ด HTML
 function refreshInterests() {
-    showSelected();
-    showAvailable();
+    selectedBox.innerHTML = selected.map(i =>
+        `<button type="button" class="interest-tag" data-interest="${escapeHtml(i)}">${escapeHtml(i)} ×</button>`).join("");
+    availableBox.innerHTML = available.filter(i => !selected.includes(i)).map(i =>
+        `<label><input type="checkbox" value="${i}"> ${i}</label>`).join("");
 }
 
 // กดอันใน Available -> ย้ายขึ้นไปข้างบน

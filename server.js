@@ -13,7 +13,9 @@ const bcrypt = require("bcrypt");
 const session = require("express-session");
 const multer = require("multer");
 
-const { DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY, SESSION_SECRET } = process.env;
+const { DATABASE_URL, SUPABASE_SECRET_KEY, SESSION_SECRET } = process.env;
+// ใช้แค่ https://xxxx.supabase.co (ตัด /rest/v1 หรือ path อื่นที่เผลอคัดลอกมาออก)
+const SUPABASE_URL = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "";
 const PORT = process.env.PORT || 3000;
 if (!DATABASE_URL) {
     console.error("ยังไม่ได้ตั้งค่า DATABASE_URL ในไฟล์ .env (ดูวิธีใน .env.example)");
@@ -120,13 +122,13 @@ const images = {
     remote: Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY),
     api(p, options = {}) {
         const key = SUPABASE_SECRET_KEY;
-        return fetch(`${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/${p}`, {
+        return fetch(`${SUPABASE_URL}/storage/v1/${p}`, {
             ...options,
             headers: { apikey: key, Authorization: `Bearer ${key}`, ...options.headers }
         });
     },
     publicPrefix() {
-        return `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/${BUCKET}/`;
+        return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/`;
     },
     async init() {
         if (!this.remote) return fs.mkdirSync(uploadDir, { recursive: true });
