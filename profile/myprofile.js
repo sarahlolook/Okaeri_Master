@@ -13,14 +13,14 @@ function renderMyFeed(posts) {
                 <a href="editfeed.html?id=${post.id}">Edit</a>
                 <button type="button" class="delete-post-btn" data-id="${post.id}">Delete</button><br>
 
-                <span class="profile-username">${post.username}</span>
-                <small>${formatPostTime(post.created_at)}</small><br>
+                <span class="post-username">${post.username}</span>
+                <small class="post-date">${formatPostTime(post.created_at)}</small>
 
                 <h2>${post.topic}</h2>
 
                 <div class="feed_main">
                     <span class="text-clip">${post.content}</span>
-                    <a href="../feed/viewfeed.html?id=${post.id}" class="expand_text no_link_style">>>See More</a>
+                    <a href="../feed/viewfeed.html?id=${post.id}" class="expand_text seemore">>>See More</a>
                 </div>
 
                 ${post.image ? `<div class="feed_side"><img src="${post.image}" class="pfp_img" alt="preview"></div>` : ""}

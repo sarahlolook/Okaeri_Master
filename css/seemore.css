@@ -4,6 +4,19 @@
     overflow: hidden;
 }
 
+a.seemore {
+    color: hotpink;
+    text-decoration: none;
+    background: transparent;
+    border: 3px solid transparent !important;
+    text-shadow: 2px 0 white, 0 1px white, -1px 0 white, 0 -1px white;
+}
+.seemore:hover, .seemore:active {
+    color:crimson;
+    background-color: transparent !important;
+    border: 3px solid transparent !important;
+}
+
 .text-clip {
     display: -webkit-box;
     -webkit-line-clamp: 2; /* Number of lines you want to display */

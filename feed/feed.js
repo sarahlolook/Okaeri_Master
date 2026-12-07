@@ -24,7 +24,7 @@ async function loadFeed() {
                     <div class="feed_main">
                         <span class="text-clip">${post.content}</span>
 
-                        <a href="viewfeed.html?id=${post.id}" class="no_link_style">
+                        <a href="viewfeed.html?id=${post.id}" class="seemore">
                             >>See Full Post
                         </a>
                     </div>
