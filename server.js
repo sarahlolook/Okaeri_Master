@@ -89,6 +89,14 @@ async function initDatabase() {
             content VARCHAR(500) NOT NULL,
             created_at TIMESTAMPTZ DEFAULT now()
         )`,
+        // ประวัติของขวัญในแชท (ใช้ key แบบเดียวกับ likes: "u_<id>" = บัญชีจริง, "g_<id>" = guest)
+        `CREATE TABLE IF NOT EXISTS gifts (
+            id SERIAL PRIMARY KEY,
+            sender_key VARCHAR(64) NOT NULL,
+            receiver_key VARCHAR(64) NOT NULL,
+            gift_id INT NOT NULL,
+            created_at TIMESTAMPTZ DEFAULT now()
+        )`,
         // คอลัมน์ Drinks ที่เลือกใน Edit Profile (เก็บเป็น JSON เช่น ["cup1","cup3"])
         `ALTER TABLE users ADD COLUMN IF NOT EXISTS fav_cup TEXT NULL`
     ];
@@ -98,7 +106,7 @@ async function initDatabase() {
 
     // เปิด RLS (ล็อกตาราง) กันคนนอกอ่าน/แก้ข้อมูลผ่าน Data API ของ Supabase โดยตรง
     // server นี้ต่อด้วยบัญชี postgres ซึ่งข้าม RLS ได้ เว็บจึงทำงานเหมือนเดิม
-    for (const table of ["users", "posts", "likes", "comments"]) {
+    for (const table of ["users", "posts", "likes", "comments", "gifts"]) {
         await pool.query(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`);
     }
 }
@@ -125,12 +133,14 @@ const upload = multer({
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 app.use("/uploads", express.static(uploadDir));
-app.use(session({
+const sessionMiddleware = session({
     secret: "okaeri-secret-key",
     resave: false,
     saveUninitialized: false,
     cookie: { maxAge: 1000 * 60 * 60 * 24 } // 1 วัน
-}));
+});
+app.use(sessionMiddleware);
+io.engine.use(sessionMiddleware); // ให้ Socket.IO รู้ว่าใครล็อกอินอยู่ (socket.request.session)
 
 // ----- API: สมัครสมาชิก -----
 app.post("/api/register", async (req, res) => {
@@ -519,6 +529,36 @@ app.post("/api/posts/:id/comments", async (req, res) => {
     }
 });
 
+// ----- ประวัติของขวัญ -----
+// สรุปยอด: { given: { "1": 3 }, received: { "2": 1 } } (key = gift id)
+async function getGiftSummary(key) {
+    const summary = { given: {}, received: {} };
+    if (!key) return summary;
+    const [given] = await db.query(
+        "SELECT gift_id, COUNT(*) AS n FROM gifts WHERE sender_key = ? GROUP BY gift_id", [key]);
+    const [received] = await db.query(
+        "SELECT gift_id, COUNT(*) AS n FROM gifts WHERE receiver_key = ? GROUP BY gift_id", [key]);
+    given.forEach(r => { summary.given[r.gift_id] = Number(r.n); });
+    received.forEach(r => { summary.received[r.gift_id] = Number(r.n); });
+    return summary;
+}
+
+function socketUserKey(sock) {
+    const user = sock && sock.request.session && sock.request.session.user;
+    return user ? likerKeyOf(user) : null;
+}
+
+// API: ประวัติของขวัญของบัญชีที่ล็อกอินอยู่ (หน้า Profile)
+app.get("/api/gifts", async (req, res) => {
+    if (!req.session.user) return res.status(401).json({ error: "ยังไม่ได้ล็อกอิน" });
+    try {
+        res.json(await getGiftSummary(likerKeyOf(req.session.user)));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "server error" });
+    }
+});
+
 // คิวรอจับคู่ แยกตามโรล
 const waiting = { Master: [], Maid: [] };
 
@@ -537,7 +577,7 @@ function removeFromQueue(socketId) {
 
 // ข้อมูลโปรไฟล์ที่ส่งให้อีกฝ่ายดู (ไม่ส่ง socket id)
 function publicProfile(user) {
-    return { name: user.name, role: user.role, avatar: user.avatar, favCup: user.favCup, interests: user.interests };
+    return { name: user.name, role: user.role, avatar: user.avatar, favCup: user.favCup, interests: user.interests, gifts: user.gifts };
 }
 
 // ออกจากห้องและแจ้งอีกฝ่าย
@@ -564,7 +604,11 @@ io.on("connection", socket => {
     socket.emit("your_id", socket.id);
 
     // ผู้ใช้กดเริ่มหาคู่สนทนา
-    socket.on("find_partner", data => {
+    socket.on("find_partner", async data => {
+        // ประวัติของขวัญของคนนี้ ไว้ให้อีกฝ่ายเห็นในโปรไฟล์
+        let gifts = { given: {}, received: {} };
+        try { gifts = await getGiftSummary(socketUserKey(socket)); } catch (e) { console.error(e); }
+
         const role = data && data.role === "Maid" ? "Maid" : "Master";
         const name = String((data && data.name) || "Guest").slice(0, 30);
         const avatar = role === "Maid" ? "../images/maid.png" : "../images/master.png";
@@ -575,7 +619,7 @@ io.on("connection", socket => {
 
         leaveRoom(socket);
         removeFromQueue(socket.id);
-        users[socket.id] = { name, role, avatar, favCup, interests, roomId: null, partnerId: null };
+        users[socket.id] = { name, role, avatar, favCup, interests, gifts, roomId: null, partnerId: null };
 
         // มีคนโรลตรงข้ามรออยู่ไหม
         const queue = waiting[oppositeRole(role)];
@@ -648,6 +692,22 @@ io.on("connection", socket => {
         if (!me || !me.roomId || !Number.isInteger(id) || id < 1 || id > 50) return;
 
         socket.to(me.roomId).emit("gift", { giftId: id, name: me.name, time: new Date().toISOString() });
+
+        // บันทึกประวัติลง DB + อัปเดตยอดในโปรไฟล์ที่ทั้งสองฝั่งเห็นอยู่
+        const partnerSocket = io.sockets.sockets.get(me.partnerId);
+        const partner = users[me.partnerId];
+        const senderKey = socketUserKey(socket);
+        const receiverKey = socketUserKey(partnerSocket);
+        if (senderKey && receiverKey) {
+            db.query("INSERT INTO gifts (sender_key, receiver_key, gift_id) VALUES (?, ?, ?)",
+                [senderKey, receiverKey, id]).catch(err => console.error(err));
+        }
+        me.gifts.given[id] = (me.gifts.given[id] || 0) + 1;
+        if (partner) {
+            partner.gifts.received[id] = (partner.gifts.received[id] || 0) + 1;
+            socket.emit("partner_update", publicProfile(partner));        // คนส่งเห็นยอดได้รับของอีกฝ่ายเพิ่ม
+            io.to(me.partnerId).emit("partner_update", publicProfile(me)); // คนรับเห็นยอดให้ของอีกฝ่ายเพิ่ม
+        }
     });
 
     // กดออกจากบทสนทนา

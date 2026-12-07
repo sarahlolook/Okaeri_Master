@@ -1,0 +1,30 @@
+/* ประวัติของขวัญ (หน้า Profile + โปรไฟล์คู่สนทนาในแชท) */
+.gift-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+}
+.gift-summary .gift-row {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+}
+.gift-summary img.gift-row-icon {
+    display: inline-block;
+    padding: 0;
+    margin: 0;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    border-radius: 50%;
+    background-color: lavenderblush;
+}
+.gift-total {
+    font-size: 0.8em;
+    color: palevioletred;
+    margin-top: 2px;
+}

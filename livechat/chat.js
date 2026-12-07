@@ -162,6 +162,10 @@ function fillProfileTemplate(template, p) {
 
             <div class="card_heading">Interests</div>
             <div class="interest-selection pfp_interests"></div>
+            <hr>
+
+            <div class="card_heading">Gifts</div>
+            <div class="gift-summary pfp_gifts"></div>
         </div>
     `;
     // ใส่ข้อมูลด้วย textContent กันการแทรกโค้ด HTML
@@ -198,6 +202,8 @@ function fillProfileTemplate(template, p) {
         box.appendChild(span);
     });
     if (!p.interests || p.interests.length === 0) box.textContent = "-";
+
+    renderGiftSummary(template.querySelector(".pfp_gifts"), p.gifts);   // จาก js/gift_catalog.js
 }
 
 // การ์ดมุมซ้ายบน (ปุ่ม View Profile) = โปรไฟล์ของคู่สนทนา
@@ -354,6 +360,13 @@ socket.on("sticker", m => {
     img.alt = s.name;
     img.className = "chat_sticker";
     addMessage(m.from === myId, m.name, img, m.time);
+});
+
+// ยอดของขวัญของคู่สนทนาเปลี่ยน (หลังส่ง/ได้รับของขวัญ)
+socket.on("partner_update", p => {
+    if (state !== "chatting") return;
+    partner = p;
+    showPartnerProfile(p);
 });
 
 socket.on("partner_left", data => {

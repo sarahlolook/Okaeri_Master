@@ -216,3 +216,17 @@ const profileInterests = document.getElementById("profile-interests");
         console.error(err);
     }
 })();
+
+
+// ===== My Profile: ประวัติของขวัญจากแชท (ให้ไป / ได้รับ) =====
+(async () => {
+    const box = document.getElementById("profile-gifts");
+    if (!box) return;
+    try {
+        const res = await fetch("/api/gifts");
+        if (!res.ok) return;
+        renderGiftSummary(box, await res.json());
+    } catch (err) {
+        console.error(err);
+    }
+})();
