@@ -472,9 +472,11 @@ button.no_link_style:hover, button.no_link_style:active {
     border: 3px solid pink !important;
 }
 .heart_count {
-    font-size: 0.9rem;
+    font-size: clamp(1rem, 1.5vw, 2rem);
+    font-weight: bold;
     color: palevioletred;
-    margin-left: 4px;
+    margin: 0 8px 0 4px;
+    vertical-align: middle;
 }
 .comment {
     border-top: 1px solid pink;
@@ -682,3 +684,23 @@ img.home_img {
         min-width: 150px;
     }
   }
+
+/* navbar: จัดให้อยู่แนวเดียวกันทุกขนาดจอ/ทุกระดับ zoom */
+.navbar {
+    display: flex;
+    align-items: center;
+}
+.navbar a,
+.navbar button.right {
+    float: none;
+}
+.navbar .header_text {
+    font-size: clamp(2rem, 3vw, 3.5rem);
+}
+.navbar .roleSwitch {
+    order: 1;
+    margin-left: auto;
+}
+.navbar a.right {
+    order: 2;
+}
