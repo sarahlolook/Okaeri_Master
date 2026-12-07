@@ -39,6 +39,7 @@ function renderGiftSummary(container, summary) {
 
     if (totalGiven === 0 && totalReceived === 0) {
         container.textContent = "ยังไม่มีของขวัญ";
+        container.classList.add("no-gifts");
         return;
     }
 
