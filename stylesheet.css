@@ -486,9 +486,6 @@ button.no_link_style:hover, button.no_link_style:active {
 }
 
 /* Home Page */
-
-/* Introduction page */
-
 .intro_box {
     min-height: 350px;
 }
@@ -509,6 +506,7 @@ button.no_link_style:hover, button.no_link_style:active {
 
 .intro_main h2 {
     color: palevioletred;
+    text-shadow: 2px 0 white, 0 1px white, -1px 0 white, 0 -1px white;
 }
 
 .intro_main p {
@@ -516,11 +514,6 @@ button.no_link_style:hover, button.no_link_style:active {
 }
 
 /* Introduction buttons */
-
-.intro_buttons {
-    margin-top: 25px;
-}
-
 .intro_buttons a {
     margin-right: 10px;
 }
@@ -535,6 +528,8 @@ button.no_link_style:hover, button.no_link_style:active {
 .intro_subtitle {
     text-align: center;
     color: palevioletred;
+    text-shadow: 2px 0 white, 0 1px white, -1px 0 white, 0 -1px white;
+    font-size: larger;
 }
 
 .feature_cards {
@@ -550,6 +545,7 @@ button.no_link_style:hover, button.no_link_style:active {
 
 .feature_card h2 {
     color: palevioletred;
+    text-shadow: 2px 0 white, 0 1px white, -1px 0 white, 0 -1px white;
 }
 
 .feature_card p {
@@ -559,12 +555,23 @@ button.no_link_style:hover, button.no_link_style:active {
 .intro_footer {
     text-align: center;
     color: palevioletred;
-    margin-top: 30px;
+    font-weight: bold;
+    text-shadow: 2px 0 white, 0 1px white, -1px 0 white, 0 -1px white;
+}
+img.home_dest_img {
+    width: 100%;
+    max-width: 500px;
+    padding: 0;
+    margin: 0 auto;
+    height: auto;
+}
+img.home_mobile_img {
+    display: none;
 }
 img.home_img {
     width: 100%;
     padding: 0;
-    margin: 0;
+    margin: 0 auto;
     height: auto;
 }
 /* Mobile introduction layout */
@@ -574,17 +581,27 @@ img.home_img {
     .intro_box .main,
     .intro_box .side {
         width: 100%;
+        padding-bottom: 30px;
     }
 
     .intro_side img {
-        max-width: 220px;
+        width: 100%;
+        height: auto;
+        max-width: 300px;
     }
 
     .intro_buttons {
         text-align: center;
     }
-    img.home_img {
+    img.home_dest_img {
+        display: none;
+    }
+    img.home_mobile_img {
+        display: block;
+        width: 100%;
+        padding: 0;
         margin: 0 auto;
+        height: auto;
     }
 
 }
