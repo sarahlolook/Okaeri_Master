@@ -367,7 +367,7 @@ socket.on("piano_note", data => {
 // หน้าต่าง "ได้รับของขวัญ" (template ซ่อนไว้ ให้ popup.js คัดลอกไปแสดง)
 const giftTemplate = document.createElement("div");
 giftTemplate.id = "popup_gift_received";
-giftTemplate.className = "popup_card popup_style";
+giftTemplate.className = "popup_card popup_style gift_received_card";
 giftTemplate.style.display = "none";
 document.getElementById("popup_serve").after(giftTemplate);
 
@@ -398,8 +398,13 @@ socket.on("gift", data => {
     giftTemplate.querySelector(".gift_from").textContent = `${data.name} ส่ง ${gift.name} ให้คุณ`;
     giftTemplate.querySelector(".gift_desc").textContent = gift.description;
 
-    showPopup("popup_gift_received");   // showPopup มาจาก popup.js
+        showPopup("popup_gift_received");   // showPopup มาจาก popup.js
     addSystemMessage(`${data.name} ส่ง ${gift.name} ให้คุณ`);
+
+    // ปิดหน้าต่างได้รับของขวัญเองหลัง 1 วินาที
+    setTimeout(() => {
+        document.getElementById("popup").style.display = "none";
+    }, 1000);
 });
 
 // ---------- ข้อ 8: เตือนก่อนออกจากหน้า ----------
