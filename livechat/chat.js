@@ -404,7 +404,7 @@ socket.on("gift", data => {
     // ปิดหน้าต่างได้รับของขวัญเองหลัง 1 วินาที
     setTimeout(() => {
         document.getElementById("popup").style.display = "none";
-    }, 1000);
+    }, 3000);
 });
 
 // ---------- ข้อ 8: เตือนก่อนออกจากหน้า ----------
