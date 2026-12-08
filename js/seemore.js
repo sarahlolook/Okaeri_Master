@@ -1,9 +1,14 @@
+// seemore.js - เช็คว่าข้อความยาวเกินกล่องไหม เพื่อแสดงลิงก์ See More
+
 // See More from.. https://medium.com/@vnkelkar11/implementing-text-overflow-and-show-more-less-in-html-css-70c9a2baf58b
+// element ของข้อความยาว และลิงก์ See More
 const content = document.getElementById("content");
 const text = document.getElementById("text");
 const expandLink = document.getElementById("expand-link");
 
 // Detect whether text is overflowing
+// scrollHeight = ความสูงจริงของข้อความ, clientHeight = ความสูงที่โชว์อยู่
+// ข้อความยาวเกินกล่อง -> แสดงลิงก์ See More, ไม่เกิน -> ซ่อน
 if (text.scrollHeight > text.clientHeight) {
     expandLink.style.display = "inline";
 } else {

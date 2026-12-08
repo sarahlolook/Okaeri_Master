@@ -1,9 +1,12 @@
+/* stickers.css - popup เลือกสติกเกอร์ในหน้าแชท */
+
 .popup_stickers_style {
     margin-top: 350px;
     width: 70%;
     background-color: lavender;
     border: 5px solid purple;
 }
+/* รูปสติกเกอร์เรียงเป็นแถวแนวนอน (grid แบบ column) เลื่อนซ้าย-ขวาได้ */
 #sticker_list {
     display: grid;
     grid-auto-flow: column;
@@ -22,6 +25,7 @@ img.sticker_img{
     margin: 0 auto;
     height: auto;
 }
+/* มือถือ */
 @media screen and (max-width: 62rem) {
     .popup_stickers_style {
         margin-top: 200px;

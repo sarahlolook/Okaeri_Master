@@ -1,7 +1,11 @@
+// login.js - หน้าเข้าสู่ระบบ (ล็อกอิน / เข้าแบบ Guest)
+
+// รอให้ HTML โหลดเสร็จก่อน (ไฟล์นี้ถูกโหลดใน <head> จึงต้องรอ) แล้วค่อยหา element
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("myLogin");
     const guestBtn = document.getElementById("guestBtn");
 
+    // ปุ่ม Guest: POST /api/guest -> เข้าใช้งานได้เลยโดยไม่ต้องสมัคร แล้วไปหน้า Feed
     guestBtn.addEventListener("click", async () => {
         try {
             const res = await fetch("/api/guest", { method: "POST" });
@@ -17,6 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // ฟอร์มล็อกอิน: preventDefault กันฟอร์มรีโหลดหน้า แล้วส่งเองด้วย fetch
+    // POST /api/login พร้อม username + password -> สำเร็จไปหน้า Feed, ไม่สำเร็จแจ้ง error จาก server
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
 

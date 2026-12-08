@@ -1,8 +1,14 @@
-/* Live Chat: หน้าเลือกชื่อ/โรล + กล่องข้อความ */
+/* =====================================================================
+   chat.css - สไตล์หน้า Live Chat   ผู้รับผิดชอบ: รพีภาส์ (A)
+   class ทั้งหมดในไฟล์นี้ถูกสร้างจาก livechat/chat.js
+   ===================================================================== */
+
+/* กล่องเริ่มต้นก่อนหาคู่ (#chat_setup) */
 .chat_setup {
     text-align: center;
     padding: 24px 12px;
 }
+/* (ไม่ได้ใช้แล้ว: เดิมเป็นช่องกรอกชื่อ + เลือกโรล ตอนนี้ใช้ชื่อจากบัญชี และโรลจากปุ่ม Switch-Role) */
 .chat_setup input[type="text"] {
     display: block;
     margin: 8px auto 12px;
@@ -17,6 +23,7 @@
     margin-bottom: 16px;
 }
 
+/* แถบสถานะด้านบน: ข้อความสถานะ + ปุ่มออก / หาคู่ใหม่ (flex เรียงแนวนอน ล้นแล้วขึ้นบรรทัดใหม่) */
 .chat_bar {
     display: flex;
     gap: 8px;
@@ -28,6 +35,7 @@
     margin-bottom: 8px;
 }
 
+/* พื้นที่ข้อความ: เรียงแนวตั้ง สูงสุดครึ่งจอ เกินแล้วเลื่อนดูได้ (chat.js สั่งเลื่อนลงล่างสุดเอง) */
 .chat_messages {
     display: flex;
     flex-direction: column;
@@ -37,6 +45,7 @@
     padding: 4px;
 }
 
+/* ข้อความระบบ (จับคู่สำเร็จ, อีกฝ่ายออก ฯลฯ) อยู่ตรงกลาง ตัวเล็ก */
 .chat_system {
     align-self: center;
     font-size: 0.85em;
@@ -46,12 +55,14 @@
     border-radius: 10px;
 }
 
+/* 1 แถว = 1 ข้อความ  .them (อีกฝ่าย) ชิดซ้าย  .me (เรา) ชิดขวา */
 .chat_row {
     display: flex;
 }
 .chat_row.me {
     justify-content: flex-end;
 }
+/* ฟองข้อความ: กว้างสุด 70%, คำยาวๆ ตัดขึ้นบรรทัดใหม่ */
 .chat_bubble {
     max-width: 70%;
     padding: 6px 10px;
@@ -60,9 +71,11 @@
     background: white;
     border: 1px solid #f0c4d2;
 }
+/* ฟองของเราเป็นสีชมพู ของอีกฝ่ายเป็นสีขาว */
 .chat_row.me .chat_bubble {
     background: #ffd6e2;
 }
+/* ชื่อคนส่ง (บนฟอง) และเวลา (ใต้ฟอง ชิดขวา) */
 .chat_name {
     font-size: 0.75em;
     font-weight: bold;
@@ -73,16 +86,18 @@
     color: #999;
     text-align: right;
 }
+/* รูปสติกเกอร์ในฟองข้อความ */
 .chat_sticker {
     width: 60%;
     height: auto;
     object-fit: contain;
 }
+/* ข้อความ "คุณจะเข้าแชทในชื่อ ..." */
 #chat_me {
     color: #8a6d78;
 }
 
-/* Quick Phrases */
+/* Quick Phrases: แถวปุ่มข้อความสำเร็จรูปเหนือช่องพิมพ์ (flex-wrap = ปุ่มเยอะแล้วขึ้นบรรทัดใหม่) */
 .quick_phrases {
     display: flex;
     flex-wrap: wrap;
@@ -102,7 +117,7 @@
     background: #ffd6e2;
 }
 
-/* หน้าต่างได้รับของขวัญ */
+/* หน้าต่างได้รับของขวัญ: ข้อความ "xxx ส่ง ... ให้คุณ" และคำอธิบายของขวัญ */
 .gift_from {
     text-align: center;
     font-weight: bold;

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- หน้า Edit Profile - แก้ชื่อที่โชว์ / Role / Drinks (ฟอร์มบน) และ Interests (ส่วนล่าง) -->
 <html>
     <head>
         <meta charset="UTF-8">
@@ -9,6 +10,7 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     </head>
     <body>
+        <!-- Navbar สำหรับจอคอม (บนมือถือจะซ่อน แล้วใช้ phone navbar ด้านล่างแทน) -->
         <div class="navbar">
             <a class="header_text no_link_style" href="../feed/feed.html">Okaeri Master</a>
             <a href="../profile/myprofile.html">Profile</a>
@@ -30,8 +32,10 @@
             <a href="../livechat/livechat.html">Chat</a>
         </div>
 
+        <!-- เนื้อหาหลักของหน้า: .side = คอลัมน์ซ้าย (การ์ดโปรไฟล์), .main = คอลัมน์ขวา -->
         <div class="page_content">
             <div class="side">
+                <!-- ฟอร์มบน: กด Confirm -> editprofile.js ส่งไป POST /api/profile -->
                 <form id="editProfileForm">
                     <fieldset>
                         <h1 class="header_text_cen">Edit Profile</h1>
@@ -73,6 +77,7 @@
                     </fieldset>
                 </form>
             </div>
+            <!-- ส่วน Interests: ที่เลือกแล้ว (ด้านบน) / ที่ยังไม่เลือก (Available) / เพิ่มเอง -> POST /api/interests -->
             <div class="main">
                 <div class="card_white">
                     <h1 class="header_text_cen">Interest</h1>
@@ -101,6 +106,10 @@
                 </div>
             </div>
         </div>
+        <!-- สคริปต์ (ลำดับสำคัญ: ไฟล์ที่ถูกเรียกใช้ต้องโหลดก่อน)
+             auth.js = เช็คล็อกอิน + ชื่อ/โรล + ปุ่มสลับ Role + Logout (ทุกหน้าโหลดเป็นไฟล์แรก)
+             editprofile.js = การทำงานของหน้านี้
+        -->
         <script src="../js/auth.js"></script>
         <script src="editprofile.js"></script>
     </body>

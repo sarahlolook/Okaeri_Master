@@ -1,3 +1,6 @@
+/* serve_tea.css - popup Serve (เลือกของขวัญส่งให้คู่สนทนา) */
+
+/* กล่องรายการของขวัญใน popup Serve */
 .gift_container {
     position: relative;
     width: 100%;
@@ -10,6 +13,7 @@
     scrollbar-width: thin;
     scrollbar-color: rgb(255, 151, 168) pink;
 }
+/* ปุ่มของขวัญแต่ละชิ้น (รูป + ชื่อ) */
 .gift_button {
     width: auto;
     margin: 10px;
@@ -26,6 +30,7 @@
     margin: 0 auto;
     object-fit: contain;
 }
+/* มือถือ */
 @media screen and (max-width: 62rem) {
     .gift_container {
         overflow-y: scroll;

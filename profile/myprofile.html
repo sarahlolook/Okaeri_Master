@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- หน้า My Profile - โปรไฟล์ของฉัน (Role, Drinks, Interests, Gifts) + My Feed + สร้างโพสต์ -->
 <html>
     <head>
         <meta charset="UTF-8">
@@ -13,6 +14,7 @@
         <link rel="stylesheet" href="../css/gifts.css">
     </head>
     <body>
+        <!-- Navbar สำหรับจอคอม (บนมือถือจะซ่อน แล้วใช้ phone navbar ด้านล่างแทน) -->
         <div class="navbar">
             <a class="header_text no_link_style" href="../feed/feed.html">Okaeri Master</a>
             <a href="../profile/myprofile.html">Profile</a>
@@ -36,10 +38,12 @@
             <a href="../livechat/livechat.html">Chat</a>
         </div>
     
+        <!-- เนื้อหาหลักของหน้า: .side = คอลัมน์ซ้าย (การ์ดโปรไฟล์), .main = คอลัมน์ขวา -->
         <div class="page_content">
             <div class="side">
                 <div class="card">
                     <!-- popup card -->
+                    <!-- popup กลาง: popup.js จะคัดลอกเนื้อหาจาก template มาใส่ใน #popup_content -->
                     <div class="popup_bg" id="popup">
                         <div class="popup_card">
                             <button class="popup_close"><i class='fas fa-times'></i></button>
@@ -47,6 +51,7 @@
                         </div>
                     </div>
 
+                    <!-- template ฟอร์มสร้างโพสต์ (ซ่อนไว้ เปิดผ่านปุ่ม Create Post) การทำงานอยู่ใน myprofile.js -->
                     <div class="popup_card popup_post_style" id="popup_create_post">
                         <h1 class="header_text_cen">Create Post</h1>
                         <div class="feed_container">
@@ -96,6 +101,7 @@
                     <a href="#myfeed">My Feed</a>
                 </div>
             </div>
+            <!-- My Feed: myprofile.js ใส่การ์ดโพสต์ของฉัน (มีปุ่ม Edit/Delete) -->
             <div class="main" id="myfeed">
                 <div class="card">
                     <br>
@@ -109,6 +115,11 @@
                 </div>
             </div>
         </div>
+        <!-- สคริปต์ (ลำดับสำคัญ: ไฟล์ที่ถูกเรียกใช้ต้องโหลดก่อน)
+             auth.js = เช็คล็อกอิน + ชื่อ/โรล + ปุ่มสลับ Role + Logout (ทุกหน้าโหลดเป็นไฟล์แรก)
+             likes.js = การ์ดโพสต์, popup.js = หน้าต่าง popup
+             gift_catalog.js = แสดง Drinks/Interests/Gifts, myprofile.js = การทำงานของหน้านี้
+        -->
         <script src="../js/auth.js"></script>
         <script src="../js/likes.js"></script>
         <script src="../js/popup.js"></script>

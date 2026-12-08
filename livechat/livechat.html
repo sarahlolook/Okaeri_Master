@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- หน้า Live Chat - จับคู่คุยกับคนโรลตรงข้ามแบบ real-time (การทำงานหลักอยู่ใน chat.js) -->
 <html>
     <head>
         <meta charset="UTF-8">
@@ -15,6 +16,7 @@
         <link rel="stylesheet" href="../css/gifts.css">
     </head>
     <body>
+        <!-- Navbar สำหรับจอคอม (บนมือถือจะซ่อน แล้วใช้ phone navbar ด้านล่างแทน) -->
         <div class="navbar">
             <a class="header_text no_link_style" href="../feed/feed.html">Okaeri Master</a>
             <a href="../profile/myprofile.html">Profile</a>
@@ -36,8 +38,10 @@
             <a href="../livechat/livechat.html">Chat</a>
         </div>
 
+        <!-- เนื้อหาหลักของหน้า: .side = คอลัมน์ซ้าย (การ์ดโปรไฟล์), .main = คอลัมน์ขวา -->
         <div class="page_content">
             <div class="card">
+                <!-- การ์ด View Profile มุมซ้ายบน: chat.js เปลี่ยนเป็นรูป/ชื่อของคู่สนทนาหลังจับคู่ กดแล้วเปิด popup_pfp -->
                 <div class="open_popup viewpfp_card" data-popup="popup_pfp">
                     <button class="viewpfp_btn">
                         <img src="../images/master.png" class="viewpfp_img"
@@ -49,6 +53,7 @@
                 </div>
 
                 <!-- popup card -->
+                <!-- popup กลาง: popup.js คัดลอกเนื้อหาจาก template ด้านล่างมาแสดงตรงนี้ -->
                 <div class="popup_bg" id="popup">
                     <div class="popup_card">
                         <button class="popup_close"><i class='fas fa-times'></i></button>
@@ -56,6 +61,7 @@
                     </div>
                 </div>
 
+                <!-- template โปรไฟล์คู่สนทนา (chat.js เติมข้อมูลให้) -->
                 <div class="popup_card popup_style" id="popup_pfp">
                     <h1 class="header_text_cen">Profile</h1>
                     <img src="../images/master.png" class="live_img_max"
@@ -63,6 +69,7 @@
                     <div class="profile-username">Another User</div>
                     <p>ข้อมูลผู้ใช้จะปรากฏที่นี่</p>
                 </div>
+                <!-- template Serve: รายการของขวัญ (serve_tea.js สร้างปุ่ม, chat.js จัดการตอนกดส่ง) -->
                 <div class="popup_card popup_style" id="popup_serve">
                     <h2 class="header_text_cen">Choose a Gift</h2>
                     <div class="gift_container">
@@ -70,6 +77,7 @@
                     </div>
                 </div>
 
+                <!-- template เมนูเกม (ตอนนี้มีเปียโน) -->
                 <div class="popup_card popup_style" id="popup_game">
                     <h2 class="header_text_cen">Choose a Game</h2>
                 
@@ -80,6 +88,7 @@
                         piano
                     </button>
                 </div>
+                <!-- template เปียโน (piano.js สร้างคีย์ 13 ตัว) -->
                 <div class="popup_card popup_style" id="popup_piano">
                     <h2 class="header_text_cen">Piano</h2>
 
@@ -92,16 +101,19 @@
                     </p>
                 </div>
                 
+                <!-- template สติกเกอร์ (stickers.js ใส่รูป) -->
                 <div class="popup_card popup_stickers_style" id="popup_stickers">
                     <div id="sticker_list"></div>
                 </div>
                 
                         
+                <!-- สถานะการเชื่อมต่อ Socket.IO และ socket id ของเรา (chat.js อัปเดต) -->
                 <div id="statusinfo" class="user-id">
                     <span>Connection: <span id="connection">Connected</span></span> | 
                     <span>Your ID: <span id="your_id">-</span></span>
                 </div>
                 <h1 class="header_text_cen">LIVE CHAT</h1>
+                <!-- ปุ่ม Serve / Game (จอคอม) -->
                 <div class="live_side">
                     <div class="gametab_card">
                         <button class="gametab_btn open_popup"
@@ -118,6 +130,7 @@
                         </button>
                     </div>
                 </div>
+                <!-- กล่องแชท: chat.js สร้างหน้าเริ่มต้น แถบสถานะ และพื้นที่ข้อความลงใน #chatbox -->
                 <div class="live_main">
                     <div class="card_white_main" id="chatbox">
                         <div id="loginform">
@@ -126,6 +139,7 @@
                             </div>
                         </div>            
                     </div>
+                    <!-- แถวพิมพ์ข้อความ: ปุ่ม Game/Serve (มือถือ) ช่องพิมพ์ ปุ่มสติกเกอร์ ปุ่มส่ง -->
                     <div class="wrapper"> 
                         <button class="open_popup mobile_popup" data-popup="popup_game"><i class='fas fa-gamepad'></i></button>
                         <button class="open_popup mobile_popup" data-popup="popup_serve"><i class='fas fa-coffee'></i></button>
@@ -137,6 +151,12 @@
                 </div>
             </div>
         </div>
+        <!-- สคริปต์ (ลำดับสำคัญ: ไฟล์ที่ถูกเรียกใช้ต้องโหลดก่อน)
+             auth.js = เช็คล็อกอิน + ชื่อ/โรล + ปุ่มสลับ Role + Logout (ทุกหน้าโหลดเป็นไฟล์แรก)
+             popup.js, stickers.js, gift_catalog.js, serve_tea.js, piano.js = ส่วนประกอบที่ chat.js ใช้
+             /socket.io/socket.io.js = library ฝั่งหน้าเว็บ (server แจกให้อัตโนมัติ) ต้องโหลดก่อน chat.js
+             chat.js = ตัวหลักของแชท โหลดเป็นไฟล์สุดท้าย
+        -->
         <script src="../js/auth.js"></script>
         <script src="../js/popup.js"></script>
         <script src="../js/stickers.js"></script>

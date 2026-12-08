@@ -1,10 +1,17 @@
+// =====================================================================
+// editprofile.js - หน้า Edit Profile
+// =====================================================================
+
 // หน้า Edit Profile: ชื่อที่โชว์ / Role / Drinks (ฟอร์มบน) และ Interests (ส่วนล่าง)
+// element หลักของฟอร์มด้านบน + rolePic: รูปตามโรล
 const rolePreview = document.getElementById("role-preview");
 const rolePic = role => (role === "maid" ? "../images/maid.png" : "../images/master.png");
 const usernameInput = document.getElementById("username");
 const editProfileForm = document.getElementById("editProfileForm");
 
 // โหลดชื่อปัจจุบัน (display_name) มาใส่ในช่อง Username ตอนเปิดหน้า
+// ตอนเปิดหน้า: ดึงข้อมูลบัญชีมาเติมฟอร์ม (ชื่อ, Role, Drinks)
+// (async () => { ... })() = ฟังก์ชันที่สร้างแล้วเรียกทันที เพื่อใช้ await ได้
 (async () => {
     const me = await window.okaeriGetMe();
     if (!me) return;
@@ -38,6 +45,7 @@ editProfileForm.addEventListener("submit", async (e) => {
     const selectedRole = roleInput ? roleInput.value : undefined;
 
     try {
+        // POST /api/profile: ส่งชื่อ Role และ Drinks ที่เลือกไปบันทึก
         const res = await fetch("/api/profile", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -76,12 +84,15 @@ document.querySelectorAll('input[name="cup"]').forEach(cup => {
         }
     });
 });
+// getSelectedCups: คืนรายการ value ของ Drinks ที่ติ๊กอยู่ เช่น ["cup1","cup3"]
 function getSelectedCups() {
     return [...document.querySelectorAll('input[name="cup"]:checked')]
         .map(cup => cup.value);
 }
 
 
+// ---------- Interests ----------
+// รายการ Interests ที่มีให้เลือกพื้นฐาน
 const available = [
     "Reading", "Cooking", "Anime",
     "Gaming", "Music", "Travel",
@@ -105,6 +116,7 @@ function refreshInterests() {
 }
 
 // กดอันใน Available -> ย้ายขึ้นไปข้างบน
+// ใช้ event delegation (ดักที่กล่องแม่) เพราะ checkbox ถูกสร้างใหม่ทุกครั้งที่ refreshInterests
 availableBox.addEventListener("change", function(event) {
     const interest = event.target.value;
     if (interest && !selected.includes(interest)) {
@@ -143,6 +155,7 @@ document.getElementById("reset-interests").addEventListener("click", function() 
 // Confirm -> บันทึกลง DB
 document.getElementById("confirm-interests").addEventListener("click", async function() {
     try {
+        // POST /api/interests: บันทึกรายการที่เลือกลง DB
         const res = await fetch("/api/interests", {
             method: "POST",
             headers: { "Content-Type": "application/json" },

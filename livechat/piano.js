@@ -1,7 +1,15 @@
+// =====================================================================
+// piano.js - เปียโนในหน้าแชท (เล่นเสียงฝั่งเรา / chat.js ส่งโน้ตไปให้อีกฝ่าย)
+// =====================================================================
+
+// กล่องที่ใส่คีย์เปียโน (อยู่ใน template #popup_piano)
 const pianoContainer = document.getElementsByClassName("piano_container");
+// ไฟล์เสียง 13 โน้ต เรียงซ้ายไปขวา (sh = ชาร์ป #) -> index 0-12
 const notes = ["C5.ogg", "C5sh.ogg", "D5.ogg", "D5sh.ogg", "E5.ogg", "F5.ogg", "F5sh.ogg",  
 "G5.ogg", "G5sh.ogg", "A5.ogg", "A5sh.ogg", "B5.ogg", "C6.ogg"];
+// โฟลเดอร์ไฟล์เสียง
 const base = "../audio/piano_keys/";
+// จับคู่ปุ่มคีย์บอร์ด -> index โน้ต (แถว q-i = คีย์ขาว, แถวตัวเลข = คีย์ดำ)
 const keyboardNotes = {
     q: 0,  // C5
     "2": 1,  // C5#
@@ -40,6 +48,7 @@ notes.forEach(note => {
     key.classList.add("key", note.includes("sh") ? "black_key" : "white_key");
     pianoContainer[0].appendChild(key);
 });
+// คลิกคีย์ -> หาลำดับคีย์ (index) แล้วเล่นเสียงโน้ตนั้น
 document.addEventListener("click", (event) => {
     const key = event.target.closest(".key");
 
@@ -48,6 +57,8 @@ document.addEventListener("click", (event) => {
     const index = Array.from(key.parentElement.children).indexOf(key);
     new Audio(`${base}${notes[index]}`).play();
 });
+// กดคีย์บอร์ดตอนเปิดเปียโน -> เล่นเสียง + ใส่ class pressed (คีย์ยุบ)
+// pianoIsOpen มาจาก chat.js, ไม่นับตอนกดค้าง (repeat) และตอนพิมพ์ในช่องข้อความ
 document.addEventListener("keydown", (event) => {
     if (!pianoIsOpen() || event.repeat) return;
     if (event.target.closest("input, textarea")) return;
@@ -59,6 +70,7 @@ document.addEventListener("keydown", (event) => {
 
     new Audio(`${base}${notes[index]}`).play();
 });
+// ปล่อยปุ่ม -> เอา class pressed ออก
 document.addEventListener("keyup", (event) => {
     if (!pianoIsOpen()) return;
 

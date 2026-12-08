@@ -1,7 +1,12 @@
+// =====================================================================
+// myprofile.js - หน้า My Profile
+// =====================================================================
+
 // หน้า My Profile: โพสต์ของฉัน (สร้าง / ลบ) + Drinks, Interests, ประวัติของขวัญของบัญชี
 const feedContainer = document.getElementById("feed-container");
 
 // ===== My Feed =====
+// loadMyFeed: ดึงเฉพาะโพสต์ของฉัน (?mine=1) แล้ววาดการ์ดแบบมีปุ่ม Edit/Delete (mine = true)
 async function loadMyFeed() {
     try {
         const res = await fetch("/api/posts?mine=1");
@@ -19,6 +24,7 @@ feedContainer.addEventListener("click", async e => {
 
     btn.disabled = true;
     try {
+        // DELETE /api/posts/:id แล้วโหลดฟีดใหม่
         const res = await fetch(`/api/posts/${btn.dataset.id}`, { method: "DELETE" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "ลบไม่สำเร็จ");
@@ -33,14 +39,17 @@ feedContainer.addEventListener("click", async e => {
 // popup.js คัดลอก HTML ของ #popup_create_post ไปไว้ใน #popup_content ทุกครั้งที่เปิด
 // จึงต้องดัก event จาก #popup_content แทนการผูกกับ id ตรงๆ
 const popupContent = document.getElementById("popup_content");
+// qs: ตัวช่วยหา element ภายใน popup ที่เปิดอยู่
 const qs = sel => popupContent.querySelector(sel);
 
+// resetCreateForm: ล้างช่องกรอกและรูปตัวอย่างในฟอร์มสร้างโพสต์
 function resetCreateForm() {
     ["#create-topic", "#create-content", "#create-image-file"].forEach(sel => { if (qs(sel)) qs(sel).value = ""; });
     const preview = qs("#create-image-preview");
     if (preview) { preview.src = ""; preview.style.display = "none"; }
 }
 
+// ปุ่มในฟอร์ม: เลือกรูป / Reset / Save
 popupContent.addEventListener("click", e => {
     if (e.target.closest("#create-image")) qs("#create-image-file")?.click();
     else if (e.target.closest("#reset-btn")) resetCreateForm();
@@ -57,6 +66,8 @@ popupContent.addEventListener("change", e => {
     reader.readAsDataURL(file);
 });
 
+// savePost: สร้างโพสต์ใหม่ POST /api/posts (ส่งแบบ FormData เพราะมีไฟล์รูป)
+// สำเร็จ -> ล้างฟอร์ม ปิด popup และโหลดฟีดใหม่
 async function savePost() {
     const topic = qs("#create-topic").value.trim();
     const content = qs("#create-content").value.trim();
@@ -82,8 +93,10 @@ async function savePost() {
 }
 
 // ===== Drinks / Interests / ประวัติของขวัญ (ตัวช่วยจาก js/gift_catalog.js) =====
+// Drinks มาจากข้อมูลบัญชี (/api/me)
 okaeriGetMe().then(me => me && renderCups(document.getElementById("profile-cups"), me.favCup));
 
+// getJson: ตัวช่วย fetch แล้วแปลงเป็น JSON (ไม่สำเร็จ -> null)
 const getJson = url => fetch(url).then(res => (res.ok ? res.json() : null)).catch(console.error);
 getJson("/api/interests").then(list => list && renderTags(document.getElementById("profile-interests"), list));
 getJson("/api/gifts").then(summary => {

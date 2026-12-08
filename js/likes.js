@@ -1,8 +1,17 @@
+// =====================================================================
+// likes.js - สร้างการ์ดโพสต์ + ปุ่มกดใจ (ใช้ร่วม: feed.js, myprofile.js, viewfeed.js)
+// =====================================================================
+
 // การ์ดโพสต์ + ปุ่มกดใจ (ใช้ใน feed.js / myprofile.js / viewfeed.js) ต้องโหลด auth.js ก่อน
 
 // สร้าง HTML การ์ดโพสต์ 1 ใบ (mine = true -> การ์ดในหน้า My Feed มีปุ่ม Edit / Delete)
 function postCardHtml(post, mine = false) {
+    // ลิงก์ไปหน้าดูโพสต์เต็ม (ส่ง id ไปทาง URL: ?id=...)
     const view = `../feed/viewfeed.html?id=${post.id}`;
+    // HTML การ์ด 1 ใบ:
+    // - mine = true -> มีลิงก์ Edit และปุ่ม Delete
+    // - escapeHtml (จาก auth.js) กันข้อความที่ผู้ใช้พิมพ์ถูกตีความเป็นโค้ด HTML
+    // - มีรูป -> แสดงรูป, ไม่มีรูป -> ไม่สร้างส่วนรูป
     return `
         <div class="card_white" data-post-id="${post.id}">
             ${mine ? `<a href="editfeed.html?id=${post.id}">Edit</a>
@@ -24,6 +33,7 @@ function postCardHtml(post, mine = false) {
 
 // วาดการ์ดทั้งหมดลง container แล้วใส่จำนวนใจ
 function renderPosts(container, posts, mine = false) {
+    // สร้าง HTML การ์ดทุกใบแล้วต่อกันเป็นก้อนเดียว (join) ใส่ลงหน้า
     container.innerHTML = posts.map(post => postCardHtml(post, mine)).join("");
     posts.forEach(post => {
         const btn = container.querySelector(`.heart_button[data-id="${post.id}"]`);
@@ -33,7 +43,9 @@ function renderPosts(container, posts, mine = false) {
 
 // ปุ่มใจ: สีตามที่กดแล้วหรือยัง + ตัวเลขข้างปุ่ม
 function renderHeart(button, liked, likeCount) {
+    // liked = true -> ใส่ class liked (ใจสีเข้ม), false -> เอาออก
     button.classList.toggle("liked", liked);
+    // หา span ตัวเลขข้างปุ่ม ถ้ายังไม่มีก็สร้างใหม่
     let countEl = button.nextElementSibling;
     if (!countEl || !countEl.classList.contains("heart_count")) {
         countEl = document.createElement("span");
@@ -48,8 +60,10 @@ document.addEventListener("click", async event => {
     const heart = event.target.closest(".heart_button");
     if (!heart || !heart.dataset.id) return;
 
+    // ปิดปุ่มระหว่างรอ server กันกดซ้ำ แล้วเปิดคืนใน finally
     heart.disabled = true;
     try {
+        // POST /api/posts/:id/like -> server สลับสถานะใจ แล้วตอบ liked + likeCount ใหม่
         const res = await fetch(`/api/posts/${heart.dataset.id}/like`, { method: "POST" });
         const data = await res.json();
         if (!res.ok) return alert(data.error || "กดใจไม่สำเร็จ");

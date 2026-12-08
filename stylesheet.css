@@ -1,3 +1,10 @@
+/* =====================================================================
+   stylesheet.css - สไตล์หลักที่ทุกหน้าใช้ร่วมกัน
+   หลักการ: ตัวอักษรใช้ rem/clamp ให้ปรับตามจอ, ระยะห่างใช้ px,
+            จอไม่เกิน 62rem ถือเป็นมือถือ (ดู @media ท้ายไฟล์)
+   ===================================================================== */
+
+/* พื้นฐานทั้งเว็บ: พื้นหลังลายครีม (fixed = ไม่เลื่อนตาม) ฟอนต์ Candara */
 body {
     background-image: url("images/beige_bg.png");
     background-repeat: repeat;
@@ -8,13 +15,16 @@ body {
     font-size: 1rem;
     font-family: Candara;
 }
+/* clamp(ต่ำสุด, ตามขนาดจอ, สูงสุด) = ขนาดตัวอักษรปรับตามจอแต่ไม่เล็ก/ใหญ่เกินไป */
 div {
     font-size: clamp(1rem, 2vw, 2rem);
 }
+/* กรอบเนื้อหาหลักทุกหน้า (padding-top เผื่อที่ให้ navbar ที่ลอยอยู่ด้านบน) */
 .page_content {
     padding: 5% clamp(0.5rem, 5vw, 10rem);
     padding-top: calc(5% + 45px);
 }
+/* กรอบหน้าสมัคร / ล็อกอิน (จำกัดความกว้าง จัดกลางจอ) */
 .regispage_content {
     padding: 5% clamp(0.5rem, 5vw, 10rem);
     max-width: 1500px;
@@ -29,6 +39,8 @@ div {
 /* so padding might be better to use px, fontsize stay rem */
 /* button's font-size/width should be set in rems */
 /* recommend using rems for media queries. from https://www.joshwcomeau.com/css/surprising-truth-about-pixels-and-accessibility/ */
+/* ---------- เลย์เอาต์ 2 คอลัมน์ ----------
+   .side = คอลัมน์ซ้าย (การ์ดโปรไฟล์), .main = คอลัมน์ขวา (เนื้อหา) วางด้วย float */
 * {
     box-sizing: border-box;
 }
@@ -52,6 +64,7 @@ div {
     float: left;
     width: 90%;
 }
+/* ภายในการ์ดโพสต์: รูปอยู่ข้าง (.feed_side) ข้อความอยู่หลัก (.feed_main) */
 .feed_side {
     float: right;
     width: 20%;
@@ -62,6 +75,7 @@ div {
 }
 
 
+/* ---------- หัวข้อ / ข้อความ ---------- */
 .home_header, fieldset {
     overflow: hidden;
     padding: 20px;
@@ -115,6 +129,7 @@ img.live_img_max {
 }
 
 /* card */
+/* .card = การ์ดหลัก, .card_white = การ์ดสีขาวด้านใน, .card_white_main = กล่องแชท */
 .card, .card_white_main, .card_white, .pfp_card {
     overflow: hidden;
     border: 5px solid palevioletred;
@@ -144,6 +159,7 @@ img.live_img_max {
 }
 
 /* wrapper */
+/* .wrapper = แถวเรียงช่องพิมพ์ + ปุ่ม (เช่นแถวส่งข้อความ) */
 .wrapper {
     display: flex;
     width: 100%;
@@ -198,6 +214,7 @@ hr {
     border: none;
     border-top: 3px dashed cornflowerblue;
 }
+/* ขนาดช่องกรอกในหน้าแก้ไข / สร้างโพสต์ */
 #edit-topic {
     font-size: larger;
 }
@@ -222,17 +239,20 @@ label {
     cursor: pointer;
 }
 /* Hide radio circle */
+/* ซ่อนวงกลม radio/checkbox ให้กดที่ป้ายหรือรูปแทน */
 label input {
     display: none;
 }
 .role-option {
     background-color: lavenderblush;
 }
+/* :has(input:checked) = ตัวที่ถูกเลือกอยู่จะเปลี่ยนสี (ไม่ต้องใช้ JavaScript) */
 .role-option:has(input:checked) {
     background-color: rgb(255, 151, 168);
     border: 3px solid palevioletred;
     color: white;
 }
+/* Drinks: แก้วที่เลือกแล้วมีกรอบไฮไลต์ */
 .cup-selection label:has(input:checked) {
     border: 3px solid palevioletred;
     background-color: lavender;
@@ -251,6 +271,7 @@ img.cup_icon {
     margin: 0;
     vertical-align: middle;
 }
+/* ป้าย Interests */
 .interest-selection {
     padding-top: 10px;
     font-size: smaller;
@@ -304,6 +325,7 @@ button:active {
 }
 
 /* links */
+/* ---------- ลิงก์ ---------- */
 a:link, a:visited{
     display: inline-block;
     text-align: justify;
@@ -362,6 +384,8 @@ button.no_link_style:hover, button.no_link_style:active {
 }
 
 /* navigation bar */
+/* navbar ทั้ง 3 แบบ (คอม / มือถือบน / มือถือล่าง): สีพื้นดำ เต็มความกว้าง อยู่บนสุด (z-index สูง)
+   และใช้ position: fixed ลอยติดขอบจอ */
 .navbar, .phone_navbar_top, .phone_navbar_btm {
     left: 0;
     width: 100%;
@@ -404,6 +428,7 @@ button.no_link_style:hover, button.no_link_style:active {
     margin-right: 8px;
     font-size: inherit;
 }
+/* navbar มือถือ ซ่อนไว้บนจอคอม (ไปเปิดใน @media ด้านล่าง) */
 .phone_navbar_top, .phone_navbar_btm {
     display: none;
 }
@@ -455,6 +480,7 @@ button.no_link_style:hover, button.no_link_style:active {
     display: block;
     color: palevioletred;
 }
+/* ปุ่มใจ: .liked = กดใจแล้ว (สีเข้ม), .heart_count = ตัวเลขจำนวนใจ */
 .heart_button {
     padding-top: 0;
     font-size: clamp(1.5rem, 2vw, 4rem);
@@ -479,6 +505,7 @@ button.no_link_style:hover, button.no_link_style:active {
     margin: 0 8px 0 4px;
     vertical-align: middle;
 }
+/* คอมเมนต์ในหน้าดูโพสต์ */
 .comment {
     border-top: 1px solid pink;
     padding: 6px 0;
@@ -579,6 +606,12 @@ img.home_img {
 }
 /* Mobile introduction layout */
 
+/* ---------- มือถือ / จอเล็ก (กว้างไม่เกิน 62rem ≈ 992px) ----------
+   หน้าแรก: เรียงเป็นคอลัมน์เดียว และสลับไปใช้รูปแบบมือถือ */
+/* ทุกหน้าบนมือถือ:
+   - คอลัมน์ซ้าย/ขวาเต็มความกว้าง (เรียงบนลงล่าง)
+   - ซ่อน navbar คอม และปุ่มข้างแชท (.live_side) แล้วใช้ phone navbar / ปุ่มในแถวพิมพ์แทน
+   - padding บน/ล่าง 80px เผื่อที่ให้ phone navbar ไม่ทับเนื้อหา */
 @media screen and (max-width: 62rem) {
 
     .intro_box .main,
@@ -710,6 +743,8 @@ img.home_img {
   }
 
 /* navbar: จัดให้อยู่แนวเดียวกันทุกขนาดจอ/ทุกระดับ zoom */
+/* จอคอมเท่านั้น: navbar ใช้ flex จัดปุ่มให้อยู่แถวเดียวกัน
+   (ใส่ใน min-width เพื่อไม่ไปทับ display: none ของมือถือ) */
 @media screen and (min-width: 62.01rem) {
     .navbar {
         display: flex;
@@ -723,6 +758,7 @@ img.home_img {
 .navbar .header_text {
     font-size: clamp(2rem, 3vw, 3.5rem);
 }
+/* order + margin-left: auto = ดันปุ่มสลับ Role และ LOG-OUT ไปชิดขวา */
 .navbar .roleSwitch {
     order: 1;
     margin-left: auto;

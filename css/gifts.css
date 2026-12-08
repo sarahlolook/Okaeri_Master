@@ -1,3 +1,6 @@
+/* gifts.css - ส่วน Gifts (ประวัติของขวัญ) ใช้ทั้งในหน้า Profile และ popup โปรไฟล์ในแชท
+   class ถูกสร้างโดย renderGiftSummary() ใน js/gift_catalog.js */
+
 /* ประวัติของขวัญ (หน้า Profile + โปรไฟล์คู่สนทนาในแชท) */
 .gift-summary {
     display: flex;

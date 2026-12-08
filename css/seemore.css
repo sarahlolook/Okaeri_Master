@@ -1,3 +1,5 @@
+/* seemore.css - ลิงก์ See More และการตัดข้อความยาวในการ์ดโพสต์ */
+
 .expand_text {
     display: block;
     cursor: pointer;
@@ -18,6 +20,7 @@ a.seemore {
     border: 3px solid transparent !important;
 }
 
+/* ตัดข้อความยาวให้โชว์แค่ 2 บรรทัด ส่วนที่เกินซ่อนไว้และขึ้น ... */
 .text-clip {
     display: -webkit-box;
     -webkit-line-clamp: 2; /* Number of lines you want to display */
@@ -28,6 +31,7 @@ a.seemore {
     word-break: break-word; /* For older browsers */
     overflow-wrap: break-word; /* For modern browsers */
 }
+/* ขยายแล้ว: โชว์ข้อความเต็ม */
 .text-clip.expanded {
     display: block;
     -webkit-line-clamp: unset;
@@ -37,6 +41,7 @@ a.seemore {
     float: left;
     width: 30%;
 }
+/* มือถือ */
 @media screen and (max-width: 62rem) {
     .viewside {
         display: none;

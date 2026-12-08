@@ -1,11 +1,18 @@
+// =====================================================================
+// viewfeed.js - หน้าดูโพสต์เต็ม + คอมเมนต์
+// =====================================================================
+
 // หน้าดูโพสต์เดียว: ดึงโพสต์ + comment จาก API ตาม id ใน URL
+// อ่าน id โพสต์จาก URL เช่น viewfeed.html?id=5 -> 5
 const postId = Number(new URLSearchParams(window.location.search).get("id"));
 const msgInput = document.getElementById("userMsg");
 const sendBtn = document.getElementById("submitmsg");
 const commentList = document.getElementById("comment-list");
 
+// notFound: ไม่เจอโพสต์ -> แสดงข้อความแทนเนื้อหา
 const notFound = () => { document.querySelector(".card").textContent = "Post not found."; };
 
+// loadPost: ดึงโพสต์ GET /api/posts/:id แล้วใส่ลงหน้า (ใช้ textContent กันการแทรกโค้ด)
 async function loadPost() {
     try {
         const res = postId && await fetch(`/api/posts/${postId}`);
@@ -20,6 +27,7 @@ async function loadPost() {
         if (post.image) img.src = post.image;
         else img.style.display = "none";
 
+        // ตั้งปุ่มใจ: ใส่ id โพสต์ให้ likes.js ใช้ตอนกด แล้ววาดสถานะใจ
         const heartBtn = document.querySelector(".heart_button");
         heartBtn.dataset.id = post.id;
         renderHeart(heartBtn, !!post.liked, post.likeCount || 0);   // จาก js/likes.js
@@ -29,6 +37,7 @@ async function loadPost() {
     }
 }
 
+// renderComment: สร้างคอมเมนต์ 1 อัน (ชื่อ + เวลา + ข้อความ) ต่อท้ายรายการ
 function renderComment(c) {
     const div = document.createElement("div");
     div.className = "comment";
@@ -42,6 +51,7 @@ function renderComment(c) {
     commentList.appendChild(div);
 }
 
+// loadComments: ดึงคอมเมนต์ทั้งหมด GET /api/posts/:id/comments
 async function loadComments() {
     if (!postId) return;
     try {
@@ -54,6 +64,8 @@ async function loadComments() {
     }
 }
 
+// sendComment: ส่งคอมเมนต์ POST /api/posts/:id/comments
+// สำเร็จ -> แสดงคอมเมนต์ใหม่ทันทีและล้างช่องพิมพ์
 async function sendComment() {
     const content = msgInput.value.trim();
     if (!content || !postId) return;
@@ -77,7 +89,9 @@ async function sendComment() {
     }
 }
 
+// กดปุ่มส่ง หรือกด Enter = ส่งคอมเมนต์
 sendBtn.addEventListener("click", sendComment);
 msgInput.addEventListener("keydown", e => { if (e.key === "Enter") sendComment(); });
+// เปิดหน้า -> โหลดโพสต์และคอมเมนต์
 loadPost();
 loadComments();
